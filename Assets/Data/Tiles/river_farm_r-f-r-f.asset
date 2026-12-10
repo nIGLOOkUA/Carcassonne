@@ -19,4 +19,38 @@ MonoBehaviour:
   _east: 0
   _south: 3
   _west: 0
-  _segments: []
+  _segments:
+  - _type: 5
+    _shields: 0
+    _meeplePosition: {x: -0.12, y: 0.08}
+    _connections:
+    - _side: 0
+      _zone: 0
+    - _side: 2
+      _zone: 0
+    _hasFarm: 0
+    _adjacentCitySegments: []
+  - _type: 2
+    _shields: 0
+    _meeplePosition: {x: -0.34, y: -0.15}
+    _connections:
+    - _side: 0
+      _zone: 1
+    - _side: 2
+      _zone: 2
+    - _side: 3
+      _zone: 0
+    _hasFarm: 0
+    _adjacentCitySegments: []
+  - _type: 2
+    _shields: 0
+    _meeplePosition: {x: 0.26, y: 0.32}
+    _connections:
+    - _side: 0
+      _zone: 2
+    - _side: 1
+      _zone: 0
+    - _side: 2
+      _zone: 1
+    _hasFarm: 1
+    _adjacentCitySegments: []
