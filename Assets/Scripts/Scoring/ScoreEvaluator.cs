@@ -42,6 +42,25 @@ namespace Carcassonne {
             return _board.TryGetTile(position, out var tile) && _meeples.TryGetValue((tile, segmentIndex), out meeple);
         }
 
+        // Визначає пріоритет ходу бота без зміни поля або рахунку.
+        internal int GetCityPlacementPriority(int playerId, PlacedTile preview) {
+            int priority = 0;
+            for (int index = 0; index < preview.Data.Segments.Count; index++) {
+                if (preview.Data.Segments[index].Type != FeatureType.City) continue;
+
+                var city = _graph.CollectConnectedSegments(preview, index, out bool hasOpenConnection, preview);
+                foreach (var node in city) {
+                    if (!_meeples.TryGetValue(node, out var meeple) || meeple.PlayerId != playerId) continue;
+
+                    if (!hasOpenConnection) return 2;
+                    priority = 1;
+                    break;
+                }
+            }
+
+            return priority;
+        }
+
         // Після стартової плитки викладаємо плитки через цей метод, щоб прив’язати фігурку до поточного ходу.
         public bool TryPlaceTile(int playerId, TileData tile, Vector2Int position, int rotation) {
             if (_finalScoringDone || _turnTile != null || !_players.ContainsKey(playerId) ||
@@ -81,16 +100,32 @@ namespace Carcassonne {
             return true;
         }
 
+        // Шукає свого абата, якого можна відкликати замість розміщення фігурки.
+        internal bool TryGetRecallableAbbot(out Vector2Int position, out int segmentIndex) {
+            position = default;
+            segmentIndex = -1;
+            if (_turnTile == null || _figureActionTaken) return false;
+
+            foreach (var entry in _meeples) {
+                if (entry.Value.PlayerId != _activePlayerId || entry.Value.Type != MeepleType.Abbot ||
+                    _graph.CountTilesAround(entry.Key.Tile) == 9) continue;
+
+                position = entry.Key.Tile.Position;
+                segmentIndex = entry.Key.SegmentIndex;
+                return true;
+            }
+
+            return false;
+        }
+
         // Відкликання незавершеного абата замінює розміщення фігурки на цьому ході.
         public bool TryRecallAbbot(Vector2Int position, int segmentIndex) {
-            if (_turnTile == null || _figureActionTaken || !_board.TryGetTile(position, out var tile) ||
-                !_meeples.TryGetValue((tile, segmentIndex), out var meeple) ||
-                meeple.PlayerId != _activePlayerId || meeple.Type != MeepleType.Abbot) return false;
+            if (!TryGetRecallableAbbot(out var abbotPosition, out int abbotSegment) ||
+                abbotPosition != position || abbotSegment != segmentIndex) return false;
 
+            _board.TryGetTile(position, out var tile);
             int points = _graph.CountTilesAround(tile);
-            if (points == 9) return false;
-
-            var player = _players[meeple.PlayerId];
+            var player = _players[_activePlayerId];
             player.Score += points;
             player.Abbots++;
             _meeples.Remove((tile, segmentIndex));

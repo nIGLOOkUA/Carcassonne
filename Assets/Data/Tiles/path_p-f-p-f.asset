@@ -14,9 +14,43 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Carcassonne.TileData
   _sprite: {fileID: 5585938126594978446, guid: c6e9256bc5432d045afc28f6f0363b38, type: 3}
   _set: 0
-  _count: 0
+  _count: 5
   _north: 1
   _east: 0
   _south: 1
   _west: 0
-  _segments: []
+  _segments:
+  - _type: 0
+    _shields: 0
+    _meeplePosition: {x: -0.02, y: 0.1}
+    _connections:
+    - _side: 0
+      _zone: 0
+    - _side: 2
+      _zone: 0
+    _hasFarm: 0
+    _adjacentCitySegments: []
+  - _type: 2
+    _shields: 0
+    _meeplePosition: {x: -0.36, y: -0.08}
+    _connections:
+    - _side: 0
+      _zone: 1
+    - _side: 2
+      _zone: 2
+    - _side: 3
+      _zone: 0
+    _hasFarm: 0
+    _adjacentCitySegments: []
+  - _type: 2
+    _shields: 0
+    _meeplePosition: {x: 0.33, y: 0.08}
+    _connections:
+    - _side: 0
+      _zone: 2
+    - _side: 1
+      _zone: 0
+    - _side: 2
+      _zone: 1
+    _hasFarm: 0
+    _adjacentCitySegments: []

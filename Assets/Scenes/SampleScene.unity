@@ -350,3 +350,116 @@ Transform:
   m_Father: {fileID: 0}
   m_RootOrder: 1
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &2031166000
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2031166001}
+  - component: {fileID: 2031166002}
+  m_Layer: 0
+  m_Name: Game
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2031166001
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2031166000}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_RootOrder: 2
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2031166002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2031166000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cb38ed97744e4446bfe6352a5d1dca9f, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Carcassonne.GameView
+  _camera: {fileID: 519420031}
+  _tiles:
+  - {fileID: 11400000, guid: a10e074c960b2ff41b88fe4b1b505254, type: 2}
+  - {fileID: 11400000, guid: bb4bef2028888924db7b83c742b66f77, type: 2}
+  - {fileID: 11400000, guid: 76b7862851db81f488b9b80c5a8555c1, type: 2}
+  - {fileID: 11400000, guid: bc3e979ed2faf71469692c6913a18fee, type: 2}
+  - {fileID: 11400000, guid: 21b5f45d96de2ad4f9948f6a356fdaa1, type: 2}
+  - {fileID: 11400000, guid: 17f312ab930013e4f9473c59bde61f53, type: 2}
+  - {fileID: 11400000, guid: 49c02c5dbfee6fa47b29deabe8fcfcf2, type: 2}
+  - {fileID: 11400000, guid: 5752bb5c0db500344ad91e7dcd5130c0, type: 2}
+  - {fileID: 11400000, guid: 540062e883a7a3f4a9f827aa8a7e0201, type: 2}
+  - {fileID: 11400000, guid: 00d08936708f3e84cb640052bffd717f, type: 2}
+  - {fileID: 11400000, guid: 7d1c00db4c1793d49bad4470417c5a24, type: 2}
+  - {fileID: 11400000, guid: 2178d42725969f24586bd4cfafeae51c, type: 2}
+  - {fileID: 11400000, guid: 62dcd96b04cc77144aa178e29f5a10b5, type: 2}
+  - {fileID: 11400000, guid: e1bb561fa525edf4d98d2f967c291c60, type: 2}
+  - {fileID: 11400000, guid: 57c3d3df83e2eff459f4080f37c64653, type: 2}
+  - {fileID: 11400000, guid: 5da56c1ed44c40a4aaee97e44f9bcb22, type: 2}
+  - {fileID: 11400000, guid: daf4cf0f1cd046f489fb9962b8b0e35d, type: 2}
+  - {fileID: 11400000, guid: 53f2dde082944a54784f402601019652, type: 2}
+  - {fileID: 11400000, guid: d4d9cf37dd3c72c4ebd0288b7207b035, type: 2}
+  - {fileID: 11400000, guid: 647429bc6df9df24b851d327500b82c6, type: 2}
+  - {fileID: 11400000, guid: 89f54c793dcd9b34ba63a15bd60d470c, type: 2}
+  - {fileID: 11400000, guid: e25f64249d063e04db6536bec9e1b925, type: 2}
+  - {fileID: 11400000, guid: f8705dcfc3433044ea89a854d0ff72d3, type: 2}
+  - {fileID: 11400000, guid: 3af154b8e2896d640a6bd479b6f50c8e, type: 2}
+  - {fileID: 11400000, guid: 8fe0cf52ea5d6f149ba899c520bc198e, type: 2}
+  - {fileID: 11400000, guid: a533d796c3390de48914d99a424132e7, type: 2}
+  - {fileID: 11400000, guid: 8a61c5b8c0be039499f2c28282bf6451, type: 2}
+  - {fileID: 11400000, guid: 32e47207e5e72bc499555054876a12e5, type: 2}
+  - {fileID: 11400000, guid: d9a06c60f9f31b24795596f027413216, type: 2}
+  - {fileID: 11400000, guid: ecb9c1950c2380d4fbc038ed06ae036b, type: 2}
+  - {fileID: 11400000, guid: ba35a37b5e118c54d856ce37cf0f46a9, type: 2}
+  - {fileID: 11400000, guid: dc2008db6df193341882676388d1809b, type: 2}
+  - {fileID: 11400000, guid: 05c87678ea59f1843b4c5e4f2d7776a9, type: 2}
+  - {fileID: 11400000, guid: 0367a04e2e6e1014a97d9dbce45ecb65, type: 2}
+  - {fileID: 11400000, guid: 7d13f5a41530f814db20793e81cfaacf, type: 2}
+  - {fileID: 11400000, guid: 97176006d573e4146be15eb7d575c2f9, type: 2}
+  - {fileID: 11400000, guid: 5e730f9263b397b4f8bc69bfcdeeb558, type: 2}
+  - {fileID: 11400000, guid: 6bf5776b1b3257846b8500da0380d0c1, type: 2}
+  - {fileID: 11400000, guid: ae90295f83871544fa4f73f54984d794, type: 2}
+  - {fileID: 11400000, guid: 7fdd87bbf2a3f234c84d5f8af4d92665, type: 2}
+  - {fileID: 11400000, guid: bc6c000222294d241b870b55a0f0bad6, type: 2}
+  - {fileID: 11400000, guid: b5a470f8369a3a2429dc8ada6915f651, type: 2}
+  - {fileID: 11400000, guid: 4d09464ccf2697a4c9e74f8dc253f540, type: 2}
+  - {fileID: 11400000, guid: 9163e48ab9ae38d4185a7e1015feb963, type: 2}
+  - {fileID: 11400000, guid: 615223ae87e4e1e489e2e3ed0921015c, type: 2}
+  - {fileID: 11400000, guid: c24d29ab315dad04f877648c3ca37802, type: 2}
+  - {fileID: 11400000, guid: c5b59dc7126a99d4dbf11a79253da123, type: 2}
+  - {fileID: 11400000, guid: d7e9ff1aefac7e54d899955c0d8bfc11, type: 2}
+  - {fileID: 11400000, guid: 0d58103f400d1424d8b06c8682b3cbbf, type: 2}
+  _baseStarter: {fileID: 11400000, guid: cdff52275205d224b8fc7326ce07dc11, type: 2}
+  _riverSource: {fileID: 11400000, guid: 29282d58c05fc284981d41646aacbb2f, type: 2}
+  _riverLake: {fileID: 11400000, guid: 53689802ae8bd00448db0f6de9b80307, type: 2}
+  _figures:
+  - {fileID: 11400000, guid: 447d4fb8766d44c9a0fc81b00fc6c014, type: 2}
+  - {fileID: 11400000, guid: 5b966541a9024e47a40714e995542459, type: 2}
+  - {fileID: 11400000, guid: ed6c4d02ddb54e67ad4707edf0f000b3, type: 2}
+  - {fileID: 11400000, guid: 42ab4243c37044f9b5a10cd56b9430d8, type: 2}
+  - {fileID: 11400000, guid: 1ba79efc5d884987bf6deb438795d81a, type: 2}
+  - {fileID: 11400000, guid: 2e06956968e3469aa2c38bba6110f9c6, type: 2}
+  - {fileID: 11400000, guid: 0978c1d6b34a47e69f5195ad8086a990, type: 2}
+  - {fileID: 11400000, guid: 6b9ca9c60ad64b9d9fc3cae62992bfe9, type: 2}
+  - {fileID: 11400000, guid: 61262993489545468204335f621d2b0e, type: 2}
+  - {fileID: 11400000, guid: df0163d51aec427b8d11124554c48ba0, type: 2}
+  _scoreCard: {fileID: -6846862959544605724, guid: f27638c96c1ac134f80d69b099b5dfb8, type: 3}
+  _botCount: 1
+  _expansions: 0
+  _botDelay: 0.6
