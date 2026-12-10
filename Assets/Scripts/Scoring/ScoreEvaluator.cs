@@ -42,23 +42,41 @@ namespace Carcassonne {
             return _board.TryGetTile(position, out var tile) && _meeples.TryGetValue((tile, segmentIndex), out meeple);
         }
 
-        // Визначає пріоритет ходу бота без зміни поля або рахунку.
-        internal int GetCityPlacementPriority(int playerId, PlacedTile preview) {
-            int priority = 0;
+        // Прогнозує очки й кількість продовжених об’єктів без зміни поля або рахунку.
+        internal (int points, int extensions) EvaluatePlacement(int playerId, PlacedTile preview) {
+            int points = 0;
+            int extensions = 0;
+            var checkedSegments = new HashSet<(PlacedTile Tile, int SegmentIndex)>();
             for (int index = 0; index < preview.Data.Segments.Count; index++) {
-                if (preview.Data.Segments[index].Type != FeatureType.City) continue;
+                var type = preview.Data.Segments[index].Type;
+                if ((type != FeatureType.City && type != FeatureType.Path) || checkedSegments.Contains((preview, index))) continue;
 
-                var city = _graph.CollectConnectedSegments(preview, index, out bool hasOpenConnection, preview);
-                foreach (var node in city) {
-                    if (!_meeples.TryGetValue(node, out var meeple) || meeple.PlayerId != playerId) continue;
+                var connected = _graph.CollectConnectedSegments(preview, index, out bool hasOpenConnection, preview);
+                checkedSegments.UnionWith(connected);
+                var counts = CountMeeples(connected, out int majority);
+                if (!counts.TryGetValue(playerId, out int owned)) continue;
 
-                    if (!hasOpenConnection) return 2;
-                    priority = 1;
-                    break;
+                if (hasOpenConnection) extensions++;
+                else if (owned == majority) {
+                    points += GetFeaturePoints(preview, type, connected, hasOpenConnection, finalScoring: false);
                 }
             }
 
-            return priority;
+            // Монастирі й сади завершуються сусідньою плиткою, навіть по діагоналі.
+            foreach (var entry in _meeples) {
+                if (entry.Value.PlayerId != playerId) continue;
+
+                var (tile, index) = entry.Key;
+                var type = tile.Data.Segments[index].Type;
+                if (type != FeatureType.Cloister && type != FeatureType.Garden) continue;
+
+                var offset = tile.Position - preview.Position;
+                if (Math.Abs(offset.x) > 1 || Math.Abs(offset.y) > 1) continue;
+
+                points += Math.Max(0, GetSurroundedFeaturePoints(tile, finalScoring: false, preview));
+            }
+
+            return (points, extensions);
         }
 
         // Після стартової плитки викладаємо плитки через цей метод, щоб прив’язати фігурку до поточного ходу.
@@ -177,8 +195,7 @@ namespace Carcassonne {
         private int GetFeaturePoints(PlacedTile tile, FeatureType type,
             HashSet<(PlacedTile Tile, int SegmentIndex)> connected, bool hasOpenConnection, bool finalScoring) {
             if (type == FeatureType.Cloister || type == FeatureType.Garden) {
-                int tilesAround = _graph.CountTilesAround(tile);
-                return finalScoring || tilesAround == 9 ? tilesAround : -1;
+                return GetSurroundedFeaturePoints(tile, finalScoring);
             }
 
             if (type == FeatureType.Field) return CountCompletedCities(connected) * 3;
@@ -195,6 +212,12 @@ namespace Carcassonne {
             if (type == FeatureType.City) return (tiles.Count + shields) * (hasOpenConnection ? 1 : 2);
 
             return tiles.Count;
+        }
+
+        // Монастир або сад приносить очки після заповнення всіх восьми сусідніх клітинок.
+        private int GetSurroundedFeaturePoints(PlacedTile tile, bool finalScoring, PlacedTile preview = null) {
+            int tilesAround = _graph.CountTilesAround(tile, preview);
+            return finalScoring || tilesAround == 9 ? tilesAround : -1;
         }
 
         // Усі сегменти вже перевіреного міста позначаються разом, навіть якщо місто відкрите.
@@ -215,25 +238,35 @@ namespace Carcassonne {
             return completedCities;
         }
 
-        // Кожен лідер отримує повну суму. Фігурки повертаються до запасу всіх власників.
-        private void AwardPointsAndReturnMeeples(HashSet<(PlacedTile Tile, int SegmentIndex)> connected, int points) {
+        // Однаковий підрахунок більшості для прогнозу ходу та нарахування очок.
+        private Dictionary<int, int> CountMeeples(HashSet<(PlacedTile Tile, int SegmentIndex)> connected, out int majority) {
             var counts = new Dictionary<int, int>();
-            int majority = 0;
+            majority = 0;
             foreach (var node in connected) {
-                if (!_meeples.Remove(node, out var meeple)) continue;
+                if (!_meeples.TryGetValue(node, out var meeple)) continue;
 
                 counts.TryGetValue(meeple.PlayerId, out int count);
                 counts[meeple.PlayerId] = count + 1;
                 majority = Math.Max(majority, count + 1);
+            }
+
+            return counts;
+        }
+
+        // Кожен лідер отримує повну суму. Фігурки повертаються до запасу всіх власників.
+        private void AwardPointsAndReturnMeeples(HashSet<(PlacedTile Tile, int SegmentIndex)> connected, int points) {
+            var counts = CountMeeples(connected, out int majority);
+            foreach (var entry in counts) {
+                if (entry.Value == majority) _players[entry.Key].Score += points;
+            }
+
+            foreach (var node in connected) {
+                if (!_meeples.Remove(node, out var meeple)) continue;
 
                 var player = _players[meeple.PlayerId];
                 if (meeple.Type == MeepleType.Abbot) player.Abbots++;
                 else
                     player.NormalMeeples++;
-            }
-
-            foreach (var entry in counts) {
-                if (entry.Value == majority) _players[entry.Key].Score += points;
             }
         }
     }

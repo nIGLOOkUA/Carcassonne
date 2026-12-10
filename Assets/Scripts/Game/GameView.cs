@@ -15,7 +15,7 @@ namespace Carcassonne {
         [SerializeField] private Sprite _scoreCard;
         [SerializeField, Range(1, 4)] private int _botCount = 1;
         [SerializeField] private bool _expansions;
-        [SerializeField, Min(0f)] private float _botDelay = 0.6f;
+        [SerializeField, Min(0f)] private float _botDelay = 0.5f;
 
         private static readonly Color Background = new(0.053f, 0.104f, 0.084f);
         private static readonly Color Table = new(0.095f, 0.185f, 0.143f);
