@@ -96,7 +96,7 @@ namespace Carcassonne {
 
         private void Start() {
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
-            Screen.SetResolution(1920, 1080, FullScreenMode.FullScreenWindow);
+            Screen.fullScreenMode = FullScreenMode.MaximizedWindow;
 #endif
             Refresh();
         }
