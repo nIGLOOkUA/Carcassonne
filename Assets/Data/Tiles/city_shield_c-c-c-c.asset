@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 178a038ebd57ec6489a526401bcf8267, type: 3}
+  m_Name: city_shield_c-c-c-c
+  m_EditorClassIdentifier: Assembly-CSharp::Carcassonne.TileData
+  _sprite: {fileID: 8808352123651157708, guid: afdd57c4ce9246d49a747a3123fd49cf, type: 3}
+  _set: 0
+  _count: 0
+  _north: 2
+  _east: 2
+  _south: 2
+  _west: 2
+  _segments: []
