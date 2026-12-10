@@ -86,6 +86,7 @@ namespace Carcassonne {
 
         public int GetScore(int playerId) => _scoring.GetScore(playerId);
         public int GetTurnScore(int playerId) => ResultsReady ? _turnScores[playerId] : GetScore(playerId);
+        public int GetFeatureScore(int playerId, FeatureType type) => _scoring.GetFeatureScore(playerId, type);
         public int GetAvailableMeeples(int playerId, MeepleType type) => _scoring.GetAvailableMeeples(playerId, type);
 
         public bool TryGetMeeple(Vector2Int position, int segmentIndex, out Meeple meeple) {

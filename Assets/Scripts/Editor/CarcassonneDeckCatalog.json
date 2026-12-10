@@ -1,0 +1,455 @@
+{
+  "Tiles": [
+    {
+      "Name": "city_c-c-f-c", "Guid": "a10e074c960b2ff41b88fe4b1b505254", "_set": 0, "_count": 2, "_north": 2, "_east": 2, "_south": 0, "_west": 2,
+      "_segments": [
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 0, "_zone": 0}, {"_side": 1, "_zone": 0}, {"_side": 3, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": 0.02, "y": 0.21}, "_shields": 0, "_type": 1},
+        {"_adjacentCitySegments": [0], "_connections": [{"_side": 2, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": 0.0, "y": -0.39}, "_shields": 0, "_type": 2}
+      ]
+    },
+    {
+      "Name": "city_c-c-f-f", "Guid": "bb4bef2028888924db7b83c742b66f77", "_set": 0, "_count": 2, "_north": 2, "_east": 2, "_south": 0, "_west": 0,
+      "_segments": [
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 0, "_zone": 0}, {"_side": 1, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": 0.23, "y": 0.27}, "_shields": 0, "_type": 1},
+        {"_adjacentCitySegments": [0], "_connections": [{"_side": 2, "_zone": 0}, {"_side": 3, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": -0.2, "y": -0.24}, "_shields": 0, "_type": 2}
+      ]
+    },
+    {
+      "Name": "city_c-c-p-c", "Guid": "76b7862851db81f488b9b80c5a8555c1", "_set": 0, "_count": 1, "_north": 2, "_east": 2, "_south": 1, "_west": 2,
+      "_segments": [
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 0, "_zone": 0}, {"_side": 1, "_zone": 0}, {"_side": 3, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": 0.02, "y": 0.23}, "_shields": 0, "_type": 1},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 2, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": 0.01, "y": -0.33}, "_shields": 0, "_type": 0},
+        {"_adjacentCitySegments": [0], "_connections": [{"_side": 2, "_zone": 1}], "_hasFarm": false, "_meeplePosition": {"x": 0.25, "y": -0.34}, "_shields": 0, "_type": 2},
+        {"_adjacentCitySegments": [0], "_connections": [{"_side": 2, "_zone": 2}], "_hasFarm": false, "_meeplePosition": {"x": -0.21, "y": -0.35}, "_shields": 0, "_type": 2}
+      ]
+    },
+    {
+      "Name": "city_c-f-c-f", "Guid": "bc3e979ed2faf71469692c6913a18fee", "_set": 0, "_count": 2, "_north": 2, "_east": 0, "_south": 2, "_west": 0,
+      "_segments": [
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 0, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": -0.03, "y": 0.38}, "_shields": 0, "_type": 1},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 2, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": 0.02, "y": -0.41}, "_shields": 0, "_type": 1},
+        {"_adjacentCitySegments": [0, 1], "_connections": [{"_side": 1, "_zone": 0}, {"_side": 3, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": 0.02, "y": 0.0}, "_shields": 0, "_type": 2}
+      ]
+    },
+    {
+      "Name": "city_c-f-f-c", "Guid": "21b5f45d96de2ad4f9948f6a356fdaa1", "_set": 0, "_count": 1, "_north": 2, "_east": 0, "_south": 0, "_west": 2,
+      "_segments": [
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 0, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": 0.13, "y": 0.39}, "_shields": 0, "_type": 1},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 3, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": -0.41, "y": 0.03}, "_shields": 0, "_type": 1},
+        {"_adjacentCitySegments": [0, 1], "_connections": [{"_side": 1, "_zone": 0}, {"_side": 2, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": 0.19, "y": -0.21}, "_shields": 0, "_type": 2}
+      ]
+    },
+    {
+      "Name": "city_c-f-f-f", "Guid": "17f312ab930013e4f9473c59bde61f53", "_set": 0, "_count": 3, "_north": 2, "_east": 0, "_south": 0, "_west": 0,
+      "_segments": [
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 0, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": -0.04, "y": 0.23}, "_shields": 0, "_type": 1},
+        {"_adjacentCitySegments": [0], "_connections": [{"_side": 1, "_zone": 0}, {"_side": 2, "_zone": 0}, {"_side": 3, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": 0.13, "y": -0.2}, "_shields": 0, "_type": 2}
+      ]
+    },
+    {
+      "Name": "city_c-f-p-p", "Guid": "49c02c5dbfee6fa47b29deabe8fcfcf2", "_set": 0, "_count": 2, "_north": 2, "_east": 0, "_south": 1, "_west": 1,
+      "_segments": [
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 0, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": 0.08, "y": 0.35}, "_shields": 0, "_type": 1},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 2, "_zone": 0}, {"_side": 3, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": 0.12, "y": -0.17}, "_shields": 0, "_type": 0},
+        {"_adjacentCitySegments": [0], "_connections": [{"_side": 1, "_zone": 0}, {"_side": 2, "_zone": 1}, {"_side": 3, "_zone": 2}], "_hasFarm": false, "_meeplePosition": {"x": 0.27, "y": -0.18}, "_shields": 0, "_type": 2},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 2, "_zone": 2}, {"_side": 3, "_zone": 1}], "_hasFarm": false, "_meeplePosition": {"x": -0.26, "y": -0.24}, "_shields": 0, "_type": 2}
+      ]
+    },
+    {
+      "Name": "city_c-p-f-p", "Guid": "5752bb5c0db500344ad91e7dcd5130c0", "_set": 0, "_count": 2, "_north": 2, "_east": 1, "_south": 0, "_west": 1,
+      "_segments": [
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 0, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": 0.01, "y": 0.38}, "_shields": 0, "_type": 1},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 1, "_zone": 0}, {"_side": 3, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": 0.11, "y": 0.07}, "_shields": 0, "_type": 0},
+        {"_adjacentCitySegments": [0], "_connections": [{"_side": 1, "_zone": 1}, {"_side": 3, "_zone": 2}], "_hasFarm": false, "_meeplePosition": {"x": 0.1, "y": 0.17}, "_shields": 0, "_type": 2},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 1, "_zone": 2}, {"_side": 2, "_zone": 0}, {"_side": 3, "_zone": 1}], "_hasFarm": false, "_meeplePosition": {"x": -0.06, "y": -0.21}, "_shields": 0, "_type": 2}
+      ]
+    },
+    {
+      "Name": "city_c-p-p-c", "Guid": "540062e883a7a3f4a9f827aa8a7e0201", "_set": 0, "_count": 3, "_north": 2, "_east": 1, "_south": 1, "_west": 2,
+      "_segments": [
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 0, "_zone": 0}, {"_side": 3, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": -0.09, "y": 0.17}, "_shields": 0, "_type": 1},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 1, "_zone": 0}, {"_side": 2, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": 0.1, "y": -0.27}, "_shields": 0, "_type": 0},
+        {"_adjacentCitySegments": [0], "_connections": [{"_side": 1, "_zone": 1}, {"_side": 2, "_zone": 2}], "_hasFarm": false, "_meeplePosition": {"x": -0.24, "y": -0.34}, "_shields": 0, "_type": 2},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 1, "_zone": 2}, {"_side": 2, "_zone": 1}], "_hasFarm": false, "_meeplePosition": {"x": 0.3, "y": -0.3}, "_shields": 0, "_type": 2}
+      ]
+    },
+    {
+      "Name": "city_f-c-f-c", "Guid": "00d08936708f3e84cb640052bffd717f", "_set": 0, "_count": 1, "_north": 0, "_east": 2, "_south": 0, "_west": 2,
+      "_segments": [
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 1, "_zone": 0}, {"_side": 3, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": 0.01, "y": 0.02}, "_shields": 0, "_type": 1},
+        {"_adjacentCitySegments": [0], "_connections": [{"_side": 0, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": 0.0, "y": 0.37}, "_shields": 0, "_type": 2},
+        {"_adjacentCitySegments": [0], "_connections": [{"_side": 2, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": 0.0, "y": -0.36}, "_shields": 0, "_type": 2}
+      ]
+    },
+    {
+      "Name": "city_shield_c-c-c-c", "Guid": "7d1c00db4c1793d49bad4470417c5a24", "_set": 0, "_count": 1, "_north": 2, "_east": 2, "_south": 2, "_west": 2,
+      "_segments": [
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 0, "_zone": 0}, {"_side": 1, "_zone": 0}, {"_side": 2, "_zone": 0}, {"_side": 3, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": 0.1, "y": 0.1}, "_shields": 1, "_type": 1}
+      ]
+    },
+    {
+      "Name": "city_shield_c-c-f-c", "Guid": "2178d42725969f24586bd4cfafeae51c", "_set": 0, "_count": 1, "_north": 2, "_east": 2, "_south": 0, "_west": 2,
+      "_segments": [
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 0, "_zone": 0}, {"_side": 1, "_zone": 0}, {"_side": 3, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": 0.02, "y": 0.21}, "_shields": 1, "_type": 1},
+        {"_adjacentCitySegments": [0], "_connections": [{"_side": 2, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": 0.0, "y": -0.39}, "_shields": 0, "_type": 2}
+      ]
+    },
+    {
+      "Name": "city_shield_c-c-f-f", "Guid": "62dcd96b04cc77144aa178e29f5a10b5", "_set": 0, "_count": 1, "_north": 2, "_east": 2, "_south": 0, "_west": 0,
+      "_segments": [
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 0, "_zone": 0}, {"_side": 1, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": 0.15, "y": 0.25}, "_shields": 1, "_type": 1},
+        {"_adjacentCitySegments": [0], "_connections": [{"_side": 2, "_zone": 0}, {"_side": 3, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": -0.2, "y": -0.24}, "_shields": 0, "_type": 2}
+      ]
+    },
+    {
+      "Name": "city_shield_c-c-p-c", "Guid": "e1bb561fa525edf4d98d2f967c291c60", "_set": 0, "_count": 2, "_north": 2, "_east": 2, "_south": 1, "_west": 2,
+      "_segments": [
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 0, "_zone": 0}, {"_side": 1, "_zone": 0}, {"_side": 3, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": 0.02, "y": 0.23}, "_shields": 1, "_type": 1},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 2, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": 0.01, "y": -0.33}, "_shields": 0, "_type": 0},
+        {"_adjacentCitySegments": [0], "_connections": [{"_side": 2, "_zone": 1}], "_hasFarm": false, "_meeplePosition": {"x": 0.25, "y": -0.34}, "_shields": 0, "_type": 2},
+        {"_adjacentCitySegments": [0], "_connections": [{"_side": 2, "_zone": 2}], "_hasFarm": false, "_meeplePosition": {"x": -0.21, "y": -0.35}, "_shields": 0, "_type": 2}
+      ]
+    },
+    {
+      "Name": "city_shield_f-c-f-c", "Guid": "57c3d3df83e2eff459f4080f37c64653", "_set": 0, "_count": 2, "_north": 0, "_east": 2, "_south": 0, "_west": 2,
+      "_segments": [
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 1, "_zone": 0}, {"_side": 3, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": 0.0, "y": 0.02}, "_shields": 1, "_type": 1},
+        {"_adjacentCitySegments": [0], "_connections": [{"_side": 0, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": 0.0, "y": 0.37}, "_shields": 0, "_type": 2},
+        {"_adjacentCitySegments": [0], "_connections": [{"_side": 2, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": 0.0, "y": -0.36}, "_shields": 0, "_type": 2}
+      ]
+    },
+    {
+      "Name": "cloister_f-f-f-f", "Guid": "5da56c1ed44c40a4aaee97e44f9bcb22", "_set": 0, "_count": 3, "_north": 0, "_east": 0, "_south": 0, "_west": 0,
+      "_segments": [
+        {"_adjacentCitySegments": [], "_connections": [], "_hasFarm": false, "_meeplePosition": {"x": 0.02, "y": -0.05}, "_shields": 0, "_type": 3},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 0, "_zone": 0}, {"_side": 1, "_zone": 0}, {"_side": 2, "_zone": 0}, {"_side": 3, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": 0.32, "y": 0.27}, "_shields": 0, "_type": 2}
+      ]
+    },
+    {
+      "Name": "cloister_f-f-p-f", "Guid": "daf4cf0f1cd046f489fb9962b8b0e35d", "_set": 0, "_count": 2, "_north": 0, "_east": 0, "_south": 1, "_west": 0,
+      "_segments": [
+        {"_adjacentCitySegments": [], "_connections": [], "_hasFarm": false, "_meeplePosition": {"x": -0.05, "y": 0.03}, "_shields": 0, "_type": 3},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 2, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": 0.2, "y": -0.35}, "_shields": 0, "_type": 0},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 0, "_zone": 0}, {"_side": 1, "_zone": 0}, {"_side": 2, "_zone": 1}, {"_side": 2, "_zone": 2}, {"_side": 3, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": -0.31, "y": 0.2}, "_shields": 0, "_type": 2}
+      ]
+    },
+    {
+      "Name": "cloister_farm_f-f-f-f", "Guid": "53f2dde082944a54784f402601019652", "_set": 0, "_count": 1, "_north": 0, "_east": 0, "_south": 0, "_west": 0,
+      "_segments": [
+        {"_adjacentCitySegments": [], "_connections": [], "_hasFarm": false, "_meeplePosition": {"x": 0.01, "y": -0.06}, "_shields": 0, "_type": 3},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 0, "_zone": 0}, {"_side": 1, "_zone": 0}, {"_side": 2, "_zone": 0}, {"_side": 3, "_zone": 0}], "_hasFarm": true, "_meeplePosition": {"x": 0.31, "y": 0.3}, "_shields": 0, "_type": 2}
+      ]
+    },
+    {
+      "Name": "crossing_c-p-p-p", "Guid": "d4d9cf37dd3c72c4ebd0288b7207b035", "_set": 0, "_count": 3, "_north": 2, "_east": 1, "_south": 1, "_west": 1,
+      "_segments": [
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 0, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": -0.01, "y": 0.39}, "_shields": 0, "_type": 1},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 1, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": 0.36, "y": 0.01}, "_shields": 0, "_type": 0},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 2, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": 0.02, "y": -0.34}, "_shields": 0, "_type": 0},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 3, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": -0.36, "y": 0.02}, "_shields": 0, "_type": 0},
+        {"_adjacentCitySegments": [0], "_connections": [{"_side": 1, "_zone": 1}, {"_side": 3, "_zone": 2}], "_hasFarm": false, "_meeplePosition": {"x": 0.06, "y": 0.19}, "_shields": 0, "_type": 2},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 1, "_zone": 2}, {"_side": 2, "_zone": 1}], "_hasFarm": false, "_meeplePosition": {"x": 0.31, "y": -0.31}, "_shields": 0, "_type": 2},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 2, "_zone": 2}, {"_side": 3, "_zone": 1}], "_hasFarm": false, "_meeplePosition": {"x": -0.28, "y": -0.37}, "_shields": 0, "_type": 2}
+      ]
+    },
+    {
+      "Name": "crossing_f-p-p-p", "Guid": "647429bc6df9df24b851d327500b82c6", "_set": 0, "_count": 4, "_north": 0, "_east": 1, "_south": 1, "_west": 1,
+      "_segments": [
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 1, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": 0.36, "y": 0.01}, "_shields": 0, "_type": 0},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 2, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": -0.08, "y": -0.35}, "_shields": 0, "_type": 0},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 3, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": -0.36, "y": 0.02}, "_shields": 0, "_type": 0},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 0, "_zone": 0}, {"_side": 1, "_zone": 1}, {"_side": 3, "_zone": 2}], "_hasFarm": false, "_meeplePosition": {"x": 0.12, "y": 0.35}, "_shields": 0, "_type": 2},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 1, "_zone": 2}, {"_side": 2, "_zone": 1}], "_hasFarm": false, "_meeplePosition": {"x": 0.31, "y": -0.31}, "_shields": 0, "_type": 2},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 2, "_zone": 2}, {"_side": 3, "_zone": 1}], "_hasFarm": false, "_meeplePosition": {"x": -0.34, "y": -0.3}, "_shields": 0, "_type": 2}
+      ]
+    },
+    {
+      "Name": "crossing_p-p-p-p", "Guid": "89f54c793dcd9b34ba63a15bd60d470c", "_set": 0, "_count": 1, "_north": 1, "_east": 1, "_south": 1, "_west": 1,
+      "_segments": [
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 0, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": -0.01, "y": 0.35}, "_shields": 0, "_type": 0},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 1, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": 0.36, "y": 0.04}, "_shields": 0, "_type": 0},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 2, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": -0.04, "y": -0.35}, "_shields": 0, "_type": 0},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 3, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": -0.36, "y": 0.02}, "_shields": 0, "_type": 0},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 0, "_zone": 1}, {"_side": 3, "_zone": 2}], "_hasFarm": false, "_meeplePosition": {"x": -0.28, "y": 0.28}, "_shields": 0, "_type": 2},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 0, "_zone": 2}, {"_side": 1, "_zone": 1}], "_hasFarm": false, "_meeplePosition": {"x": 0.31, "y": 0.29}, "_shields": 0, "_type": 2},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 1, "_zone": 2}, {"_side": 2, "_zone": 1}], "_hasFarm": false, "_meeplePosition": {"x": 0.31, "y": -0.31}, "_shields": 0, "_type": 2},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 2, "_zone": 2}, {"_side": 3, "_zone": 1}], "_hasFarm": false, "_meeplePosition": {"x": -0.31, "y": -0.29}, "_shields": 0, "_type": 2}
+      ]
+    },
+    {
+      "Name": "ending_river_cloister_r-f-f-f", "Guid": "53689802ae8bd00448db0f6de9b80307", "_set": 1, "_count": 1, "_north": 3, "_east": 0, "_south": 0, "_west": 0,
+      "_segments": [
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 0, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": 0.01, "y": 0.14}, "_shields": 0, "_type": 5},
+        {"_adjacentCitySegments": [], "_connections": [], "_hasFarm": false, "_meeplePosition": {"x": 0.19, "y": -0.24}, "_shields": 0, "_type": 3},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 0, "_zone": 1}, {"_side": 0, "_zone": 2}, {"_side": 1, "_zone": 0}, {"_side": 2, "_zone": 0}, {"_side": 3, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": -0.33, "y": -0.39}, "_shields": 0, "_type": 2}
+      ]
+    },
+    {
+      "Name": "farm_c-f-f-f", "Guid": "e25f64249d063e04db6536bec9e1b925", "_set": 0, "_count": 1, "_north": 2, "_east": 0, "_south": 0, "_west": 0,
+      "_segments": [
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 0, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": 0.04, "y": 0.35}, "_shields": 0, "_type": 1},
+        {"_adjacentCitySegments": [0], "_connections": [{"_side": 1, "_zone": 0}, {"_side": 2, "_zone": 0}, {"_side": 3, "_zone": 0}], "_hasFarm": true, "_meeplePosition": {"x": -0.21, "y": -0.07}, "_shields": 0, "_type": 2}
+      ]
+    },
+    {
+      "Name": "farm_c-f-p-p", "Guid": "f8705dcfc3433044ea89a854d0ff72d3", "_set": 0, "_count": 1, "_north": 2, "_east": 0, "_south": 1, "_west": 1,
+      "_segments": [
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 0, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": 0.08, "y": 0.35}, "_shields": 0, "_type": 1},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 2, "_zone": 0}, {"_side": 3, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": 0.12, "y": -0.17}, "_shields": 0, "_type": 0},
+        {"_adjacentCitySegments": [0], "_connections": [{"_side": 1, "_zone": 0}, {"_side": 2, "_zone": 1}, {"_side": 3, "_zone": 2}], "_hasFarm": false, "_meeplePosition": {"x": 0.26, "y": -0.16}, "_shields": 0, "_type": 2},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 2, "_zone": 2}, {"_side": 3, "_zone": 1}], "_hasFarm": true, "_meeplePosition": {"x": -0.23, "y": -0.21}, "_shields": 0, "_type": 2}
+      ]
+    },
+    {
+      "Name": "farm_c-p-f-p", "Guid": "3af154b8e2896d640a6bd479b6f50c8e", "_set": 0, "_count": 1, "_north": 2, "_east": 1, "_south": 0, "_west": 1,
+      "_segments": [
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 0, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": 0.03, "y": 0.39}, "_shields": 0, "_type": 1},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 1, "_zone": 0}, {"_side": 3, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": 0.17, "y": -0.08}, "_shields": 0, "_type": 0},
+        {"_adjacentCitySegments": [0], "_connections": [{"_side": 1, "_zone": 1}, {"_side": 3, "_zone": 2}], "_hasFarm": false, "_meeplePosition": {"x": 0.15, "y": 0.18}, "_shields": 0, "_type": 2},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 1, "_zone": 2}, {"_side": 2, "_zone": 0}, {"_side": 3, "_zone": 1}], "_hasFarm": true, "_meeplePosition": {"x": -0.24, "y": -0.13}, "_shields": 0, "_type": 2}
+      ]
+    },
+    {
+      "Name": "farm_c-p-p-f", "Guid": "8fe0cf52ea5d6f149ba899c520bc198e", "_set": 0, "_count": 1, "_north": 2, "_east": 1, "_south": 1, "_west": 0,
+      "_segments": [
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 0, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": 0.04, "y": 0.38}, "_shields": 0, "_type": 1},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 1, "_zone": 0}, {"_side": 2, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": -0.12, "y": -0.15}, "_shields": 0, "_type": 0},
+        {"_adjacentCitySegments": [0], "_connections": [{"_side": 1, "_zone": 1}, {"_side": 2, "_zone": 2}, {"_side": 3, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": -0.28, "y": -0.14}, "_shields": 0, "_type": 2},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 1, "_zone": 2}, {"_side": 2, "_zone": 1}], "_hasFarm": true, "_meeplePosition": {"x": 0.27, "y": -0.23}, "_shields": 0, "_type": 2}
+      ]
+    },
+    {
+      "Name": "farm_f-f-p-p", "Guid": "a533d796c3390de48914d99a424132e7", "_set": 0, "_count": 3, "_north": 0, "_east": 0, "_south": 1, "_west": 1,
+      "_segments": [
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 2, "_zone": 0}, {"_side": 3, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": -0.05, "y": -0.16}, "_shields": 0, "_type": 0},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 0, "_zone": 0}, {"_side": 1, "_zone": 0}, {"_side": 2, "_zone": 1}, {"_side": 3, "_zone": 2}], "_hasFarm": true, "_meeplePosition": {"x": 0.21, "y": 0.19}, "_shields": 0, "_type": 2},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 2, "_zone": 2}, {"_side": 3, "_zone": 1}], "_hasFarm": false, "_meeplePosition": {"x": -0.28, "y": -0.29}, "_shields": 0, "_type": 2}
+      ]
+    },
+    {
+      "Name": "farm_p-f-p-f", "Guid": "8a61c5b8c0be039499f2c28282bf6451", "_set": 0, "_count": 2, "_north": 1, "_east": 0, "_south": 1, "_west": 0,
+      "_segments": [
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 0, "_zone": 0}, {"_side": 2, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": 0.08, "y": 0.03}, "_shields": 0, "_type": 0},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 0, "_zone": 1}, {"_side": 2, "_zone": 2}, {"_side": 3, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": -0.25, "y": 0.06}, "_shields": 0, "_type": 2},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 0, "_zone": 2}, {"_side": 1, "_zone": 0}, {"_side": 2, "_zone": 1}], "_hasFarm": true, "_meeplePosition": {"x": 0.3, "y": 0.21}, "_shields": 0, "_type": 2}
+      ]
+    },
+    {
+      "Name": "farm_shield_c-p-p-c", "Guid": "32e47207e5e72bc499555054876a12e5", "_set": 0, "_count": 2, "_north": 2, "_east": 1, "_south": 1, "_west": 2,
+      "_segments": [
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 0, "_zone": 0}, {"_side": 3, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": -0.09, "y": 0.18}, "_shields": 1, "_type": 1},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 1, "_zone": 0}, {"_side": 2, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": -0.05, "y": -0.32}, "_shields": 0, "_type": 0},
+        {"_adjacentCitySegments": [0], "_connections": [{"_side": 1, "_zone": 1}, {"_side": 2, "_zone": 2}], "_hasFarm": false, "_meeplePosition": {"x": -0.26, "y": -0.31}, "_shields": 0, "_type": 2},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 1, "_zone": 2}, {"_side": 2, "_zone": 1}], "_hasFarm": true, "_meeplePosition": {"x": 0.36, "y": -0.31}, "_shields": 0, "_type": 2}
+      ]
+    },
+    {
+      "Name": "garden_c-c-f-c", "Guid": "d9a06c60f9f31b24795596f027413216", "_set": 0, "_count": 1, "_north": 2, "_east": 2, "_south": 0, "_west": 2,
+      "_segments": [
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 0, "_zone": 0}, {"_side": 1, "_zone": 0}, {"_side": 3, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": 0.02, "y": 0.21}, "_shields": 0, "_type": 1},
+        {"_adjacentCitySegments": [], "_connections": [], "_hasFarm": false, "_meeplePosition": {"x": 0.01, "y": -0.31}, "_shields": 0, "_type": 4},
+        {"_adjacentCitySegments": [0], "_connections": [{"_side": 2, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": 0.22, "y": -0.37}, "_shields": 0, "_type": 2}
+      ]
+    },
+    {
+      "Name": "garden_c-c-f-f", "Guid": "ecb9c1950c2380d4fbc038ed06ae036b", "_set": 0, "_count": 1, "_north": 2, "_east": 2, "_south": 0, "_west": 0,
+      "_segments": [
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 0, "_zone": 0}, {"_side": 1, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": 0.24, "y": 0.25}, "_shields": 0, "_type": 1},
+        {"_adjacentCitySegments": [], "_connections": [], "_hasFarm": false, "_meeplePosition": {"x": -0.24, "y": -0.23}, "_shields": 0, "_type": 4},
+        {"_adjacentCitySegments": [0], "_connections": [{"_side": 2, "_zone": 0}, {"_side": 3, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": -0.38, "y": -0.39}, "_shields": 0, "_type": 2}
+      ]
+    },
+    {
+      "Name": "garden_c-f-c-f", "Guid": "ba35a37b5e118c54d856ce37cf0f46a9", "_set": 0, "_count": 1, "_north": 2, "_east": 0, "_south": 2, "_west": 0,
+      "_segments": [
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 0, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": -0.03, "y": 0.38}, "_shields": 0, "_type": 1},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 2, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": 0.02, "y": -0.41}, "_shields": 0, "_type": 1},
+        {"_adjacentCitySegments": [], "_connections": [], "_hasFarm": false, "_meeplePosition": {"x": -0.1, "y": -0.06}, "_shields": 0, "_type": 4},
+        {"_adjacentCitySegments": [0, 1], "_connections": [{"_side": 1, "_zone": 0}, {"_side": 3, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": 0.35, "y": 0.04}, "_shields": 0, "_type": 2}
+      ]
+    },
+    {
+      "Name": "garden_c-f-f-c", "Guid": "dc2008db6df193341882676388d1809b", "_set": 0, "_count": 1, "_north": 2, "_east": 0, "_south": 0, "_west": 2,
+      "_segments": [
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 0, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": 0.13, "y": 0.39}, "_shields": 0, "_type": 1},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 3, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": -0.41, "y": 0.03}, "_shields": 0, "_type": 1},
+        {"_adjacentCitySegments": [], "_connections": [], "_hasFarm": false, "_meeplePosition": {"x": 0.2, "y": -0.26}, "_shields": 0, "_type": 4},
+        {"_adjacentCitySegments": [0, 1], "_connections": [{"_side": 1, "_zone": 0}, {"_side": 2, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": 0.32, "y": 0.17}, "_shields": 0, "_type": 2}
+      ]
+    },
+    {
+      "Name": "garden_c-f-f-f", "Guid": "05c87678ea59f1843b4c5e4f2d7776a9", "_set": 0, "_count": 1, "_north": 2, "_east": 0, "_south": 0, "_west": 0,
+      "_segments": [
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 0, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": -0.04, "y": 0.23}, "_shields": 0, "_type": 1},
+        {"_adjacentCitySegments": [], "_connections": [], "_hasFarm": false, "_meeplePosition": {"x": 0.16, "y": -0.25}, "_shields": 0, "_type": 4},
+        {"_adjacentCitySegments": [0], "_connections": [{"_side": 1, "_zone": 0}, {"_side": 2, "_zone": 0}, {"_side": 3, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": -0.29, "y": -0.28}, "_shields": 0, "_type": 2}
+      ]
+    },
+    {
+      "Name": "garden_f-f-p-p", "Guid": "0367a04e2e6e1014a97d9dbce45ecb65", "_set": 0, "_count": 1, "_north": 0, "_east": 0, "_south": 1, "_west": 1,
+      "_segments": [
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 2, "_zone": 0}, {"_side": 3, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": -0.08, "y": -0.16}, "_shields": 0, "_type": 0},
+        {"_adjacentCitySegments": [], "_connections": [], "_hasFarm": false, "_meeplePosition": {"x": 0.15, "y": 0.25}, "_shields": 0, "_type": 4},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 0, "_zone": 0}, {"_side": 1, "_zone": 0}, {"_side": 2, "_zone": 1}, {"_side": 3, "_zone": 2}], "_hasFarm": false, "_meeplePosition": {"x": 0.32, "y": -0.14}, "_shields": 0, "_type": 2},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 2, "_zone": 2}, {"_side": 3, "_zone": 1}], "_hasFarm": false, "_meeplePosition": {"x": -0.28, "y": -0.29}, "_shields": 0, "_type": 2}
+      ]
+    },
+    {
+      "Name": "garden_p-f-p-f", "Guid": "7d13f5a41530f814db20793e81cfaacf", "_set": 0, "_count": 1, "_north": 1, "_east": 0, "_south": 1, "_west": 0,
+      "_segments": [
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 0, "_zone": 0}, {"_side": 2, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": 0.1, "y": -0.06}, "_shields": 0, "_type": 0},
+        {"_adjacentCitySegments": [], "_connections": [], "_hasFarm": false, "_meeplePosition": {"x": -0.15, "y": -0.16}, "_shields": 0, "_type": 4},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 0, "_zone": 1}, {"_side": 2, "_zone": 2}, {"_side": 3, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": -0.28, "y": 0.22}, "_shields": 0, "_type": 2},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 0, "_zone": 2}, {"_side": 1, "_zone": 0}, {"_side": 2, "_zone": 1}], "_hasFarm": false, "_meeplePosition": {"x": 0.31, "y": -0.02}, "_shields": 0, "_type": 2}
+      ]
+    },
+    {
+      "Name": "garden_shield_c-c-f-f", "Guid": "97176006d573e4146be15eb7d575c2f9", "_set": 0, "_count": 1, "_north": 2, "_east": 2, "_south": 0, "_west": 0,
+      "_segments": [
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 0, "_zone": 0}, {"_side": 1, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": 0.2, "y": 0.25}, "_shields": 1, "_type": 1},
+        {"_adjacentCitySegments": [], "_connections": [], "_hasFarm": false, "_meeplePosition": {"x": -0.24, "y": -0.26}, "_shields": 0, "_type": 4},
+        {"_adjacentCitySegments": [0], "_connections": [{"_side": 2, "_zone": 0}, {"_side": 3, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": -0.37, "y": -0.38}, "_shields": 0, "_type": 2}
+      ]
+    },
+    {
+      "Name": "path_c-p-p-f", "Guid": "5e730f9263b397b4f8bc69bfcdeeb558", "_set": 0, "_count": 2, "_north": 2, "_east": 1, "_south": 1, "_west": 0,
+      "_segments": [
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 0, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": 0.04, "y": 0.39}, "_shields": 0, "_type": 1},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 1, "_zone": 0}, {"_side": 2, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": 0.02, "y": -0.17}, "_shields": 0, "_type": 0},
+        {"_adjacentCitySegments": [0], "_connections": [{"_side": 1, "_zone": 1}, {"_side": 2, "_zone": 2}, {"_side": 3, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": -0.28, "y": -0.14}, "_shields": 0, "_type": 2},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 1, "_zone": 2}, {"_side": 2, "_zone": 1}], "_hasFarm": false, "_meeplePosition": {"x": 0.27, "y": -0.23}, "_shields": 0, "_type": 2}
+      ]
+    },
+    {
+      "Name": "path_f-f-p-p", "Guid": "6bf5776b1b3257846b8500da0380d0c1", "_set": 0, "_count": 5, "_north": 0, "_east": 0, "_south": 1, "_west": 1,
+      "_segments": [
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 2, "_zone": 0}, {"_side": 3, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": 0.06, "y": -0.25}, "_shields": 0, "_type": 0},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 0, "_zone": 0}, {"_side": 1, "_zone": 0}, {"_side": 2, "_zone": 1}, {"_side": 3, "_zone": 2}], "_hasFarm": false, "_meeplePosition": {"x": 0.3, "y": 0.13}, "_shields": 0, "_type": 2},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 2, "_zone": 2}, {"_side": 3, "_zone": 1}], "_hasFarm": false, "_meeplePosition": {"x": -0.3, "y": -0.3}, "_shields": 0, "_type": 2}
+      ]
+    },
+    {
+      "Name": "path_p-f-p-f", "Guid": "ae90295f83871544fa4f73f54984d794", "_set": 0, "_count": 5, "_north": 1, "_east": 0, "_south": 1, "_west": 0,
+      "_segments": [
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 0, "_zone": 0}, {"_side": 2, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": -0.02, "y": 0.1}, "_shields": 0, "_type": 0},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 0, "_zone": 1}, {"_side": 2, "_zone": 2}, {"_side": 3, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": -0.36, "y": -0.08}, "_shields": 0, "_type": 2},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 0, "_zone": 2}, {"_side": 1, "_zone": 0}, {"_side": 2, "_zone": 1}], "_hasFarm": false, "_meeplePosition": {"x": 0.33, "y": 0.08}, "_shields": 0, "_type": 2}
+      ]
+    },
+    {
+      "Name": "river_c-c-r-r", "Guid": "7fdd87bbf2a3f234c84d5f8af4d92665", "_set": 1, "_count": 1, "_north": 2, "_east": 2, "_south": 3, "_west": 3,
+      "_segments": [
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 0, "_zone": 0}, {"_side": 1, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": 0.19, "y": 0.19}, "_shields": 0, "_type": 1},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 2, "_zone": 0}, {"_side": 3, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": -0.1, "y": -0.17}, "_shields": 0, "_type": 5},
+        {"_adjacentCitySegments": [0], "_connections": [{"_side": 2, "_zone": 1}, {"_side": 3, "_zone": 2}], "_hasFarm": false, "_meeplePosition": {"x": 0.24, "y": -0.37}, "_shields": 0, "_type": 2},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 2, "_zone": 2}, {"_side": 3, "_zone": 1}], "_hasFarm": false, "_meeplePosition": {"x": -0.34, "y": -0.28}, "_shields": 0, "_type": 2}
+      ]
+    },
+    {
+      "Name": "river_c-r-c-r", "Guid": "bc6c000222294d241b870b55a0f0bad6", "_set": 1, "_count": 1, "_north": 2, "_east": 3, "_south": 2, "_west": 3,
+      "_segments": [
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 0, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": 0.01, "y": 0.39}, "_shields": 0, "_type": 1},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 2, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": 0.04, "y": -0.4}, "_shields": 0, "_type": 1},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 1, "_zone": 0}, {"_side": 3, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": 0.02, "y": -0.01}, "_shields": 0, "_type": 5},
+        {"_adjacentCitySegments": [0], "_connections": [{"_side": 1, "_zone": 1}, {"_side": 3, "_zone": 2}], "_hasFarm": false, "_meeplePosition": {"x": 0.21, "y": 0.24}, "_shields": 0, "_type": 2},
+        {"_adjacentCitySegments": [1], "_connections": [{"_side": 1, "_zone": 2}, {"_side": 3, "_zone": 1}], "_hasFarm": false, "_meeplePosition": {"x": -0.2, "y": -0.17}, "_shields": 0, "_type": 2}
+      ]
+    },
+    {
+      "Name": "river_c-r-p-r", "Guid": "b5a470f8369a3a2429dc8ada6915f651", "_set": 1, "_count": 1, "_north": 2, "_east": 3, "_south": 1, "_west": 3,
+      "_segments": [
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 0, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": 0.01, "y": 0.37}, "_shields": 0, "_type": 1},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 1, "_zone": 0}, {"_side": 3, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": 0.31, "y": -0.13}, "_shields": 0, "_type": 5},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 2, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": -0.18, "y": -0.32}, "_shields": 0, "_type": 0},
+        {"_adjacentCitySegments": [0], "_connections": [{"_side": 1, "_zone": 1}], "_hasFarm": false, "_meeplePosition": {"x": 0.31, "y": 0.19}, "_shields": 0, "_type": 2},
+        {"_adjacentCitySegments": [0], "_connections": [{"_side": 3, "_zone": 2}], "_hasFarm": false, "_meeplePosition": {"x": -0.31, "y": 0.23}, "_shields": 0, "_type": 2},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 1, "_zone": 2}, {"_side": 2, "_zone": 1}], "_hasFarm": false, "_meeplePosition": {"x": 0.27, "y": -0.35}, "_shields": 0, "_type": 2},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 2, "_zone": 2}, {"_side": 3, "_zone": 1}], "_hasFarm": false, "_meeplePosition": {"x": -0.33, "y": -0.32}, "_shields": 0, "_type": 2}
+      ]
+    },
+    {
+      "Name": "river_cloister_f-r-p-r", "Guid": "4d09464ccf2697a4c9e74f8dc253f540", "_set": 1, "_count": 1, "_north": 0, "_east": 3, "_south": 1, "_west": 3,
+      "_segments": [
+        {"_adjacentCitySegments": [], "_connections": [], "_hasFarm": false, "_meeplePosition": {"x": -0.03, "y": 0.22}, "_shields": 0, "_type": 3},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 1, "_zone": 0}, {"_side": 3, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": 0.24, "y": -0.22}, "_shields": 0, "_type": 5},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 2, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": -0.01, "y": -0.41}, "_shields": 0, "_type": 0},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 0, "_zone": 0}, {"_side": 1, "_zone": 1}, {"_side": 3, "_zone": 2}], "_hasFarm": false, "_meeplePosition": {"x": -0.36, "y": 0.22}, "_shields": 0, "_type": 2},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 1, "_zone": 2}, {"_side": 2, "_zone": 1}], "_hasFarm": false, "_meeplePosition": {"x": 0.3, "y": -0.34}, "_shields": 0, "_type": 2},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 2, "_zone": 2}, {"_side": 3, "_zone": 1}], "_hasFarm": false, "_meeplePosition": {"x": -0.31, "y": -0.36}, "_shields": 0, "_type": 2}
+      ]
+    },
+    {
+      "Name": "river_farm_r-f-f-r", "Guid": "9163e48ab9ae38d4185a7e1015feb963", "_set": 1, "_count": 1, "_north": 3, "_east": 0, "_south": 0, "_west": 3,
+      "_segments": [
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 0, "_zone": 0}, {"_side": 3, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": 0.04, "y": 0.08}, "_shields": 0, "_type": 5},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 0, "_zone": 1}, {"_side": 3, "_zone": 2}], "_hasFarm": false, "_meeplePosition": {"x": -0.3, "y": 0.33}, "_shields": 0, "_type": 2},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 0, "_zone": 2}, {"_side": 1, "_zone": 0}, {"_side": 2, "_zone": 0}, {"_side": 3, "_zone": 1}], "_hasFarm": true, "_meeplePosition": {"x": 0.25, "y": -0.32}, "_shields": 0, "_type": 2}
+      ]
+    },
+    {
+      "Name": "river_farm_r-f-r-f", "Guid": "615223ae87e4e1e489e2e3ed0921015c", "_set": 1, "_count": 1, "_north": 3, "_east": 0, "_south": 3, "_west": 0,
+      "_segments": [
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 0, "_zone": 0}, {"_side": 2, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": -0.12, "y": 0.08}, "_shields": 0, "_type": 5},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 0, "_zone": 1}, {"_side": 2, "_zone": 2}, {"_side": 3, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": -0.34, "y": -0.15}, "_shields": 0, "_type": 2},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 0, "_zone": 2}, {"_side": 1, "_zone": 0}, {"_side": 2, "_zone": 1}], "_hasFarm": true, "_meeplePosition": {"x": 0.26, "y": 0.32}, "_shields": 0, "_type": 2}
+      ]
+    },
+    {
+      "Name": "river_garden_f-r-r-f", "Guid": "c24d29ab315dad04f877648c3ca37802", "_set": 1, "_count": 1, "_north": 0, "_east": 3, "_south": 3, "_west": 0,
+      "_segments": [
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 1, "_zone": 0}, {"_side": 2, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": 0.11, "y": -0.23}, "_shields": 0, "_type": 5},
+        {"_adjacentCitySegments": [], "_connections": [], "_hasFarm": false, "_meeplePosition": {"x": -0.23, "y": 0.2}, "_shields": 0, "_type": 4},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 0, "_zone": 0}, {"_side": 1, "_zone": 1}, {"_side": 2, "_zone": 2}, {"_side": 3, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": -0.27, "y": -0.29}, "_shields": 0, "_type": 2},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 1, "_zone": 2}, {"_side": 2, "_zone": 1}], "_hasFarm": false, "_meeplePosition": {"x": 0.33, "y": -0.34}, "_shields": 0, "_type": 2}
+      ]
+    },
+    {
+      "Name": "river_p-r-r-p", "Guid": "c5b59dc7126a99d4dbf11a79253da123", "_set": 1, "_count": 1, "_north": 1, "_east": 3, "_south": 3, "_west": 1,
+      "_segments": [
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 1, "_zone": 0}, {"_side": 2, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": 0.12, "y": -0.25}, "_shields": 0, "_type": 5},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 0, "_zone": 0}, {"_side": 3, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": -0.18, "y": 0.07}, "_shields": 0, "_type": 0},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 0, "_zone": 1}, {"_side": 3, "_zone": 2}], "_hasFarm": false, "_meeplePosition": {"x": -0.3, "y": 0.28}, "_shields": 0, "_type": 2},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 0, "_zone": 2}, {"_side": 1, "_zone": 1}, {"_side": 2, "_zone": 2}, {"_side": 3, "_zone": 1}], "_hasFarm": false, "_meeplePosition": {"x": 0.23, "y": 0.2}, "_shields": 0, "_type": 2},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 1, "_zone": 2}, {"_side": 2, "_zone": 1}], "_hasFarm": false, "_meeplePosition": {"x": 0.36, "y": -0.32}, "_shields": 0, "_type": 2}
+      ]
+    },
+    {
+      "Name": "river_r-f-r-f", "Guid": "d7e9ff1aefac7e54d899955c0d8bfc11", "_set": 1, "_count": 1, "_north": 3, "_east": 0, "_south": 3, "_west": 0,
+      "_segments": [
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 0, "_zone": 0}, {"_side": 2, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": 0.01, "y": -0.08}, "_shields": 0, "_type": 5},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 0, "_zone": 1}, {"_side": 2, "_zone": 2}, {"_side": 3, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": -0.37, "y": -0.25}, "_shields": 0, "_type": 2},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 0, "_zone": 2}, {"_side": 1, "_zone": 0}, {"_side": 2, "_zone": 1}], "_hasFarm": false, "_meeplePosition": {"x": 0.32, "y": 0.31}, "_shields": 0, "_type": 2}
+      ]
+    },
+    {
+      "Name": "river_r-p-r-p", "Guid": "0d58103f400d1424d8b06c8682b3cbbf", "_set": 1, "_count": 1, "_north": 3, "_east": 1, "_south": 3, "_west": 1,
+      "_segments": [
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 0, "_zone": 0}, {"_side": 2, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": 0.01, "y": 0.3}, "_shields": 0, "_type": 5},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 1, "_zone": 0}, {"_side": 3, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": -0.1, "y": 0.0}, "_shields": 0, "_type": 0},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 0, "_zone": 1}, {"_side": 3, "_zone": 2}], "_hasFarm": false, "_meeplePosition": {"x": -0.32, "y": 0.27}, "_shields": 0, "_type": 2},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 0, "_zone": 2}, {"_side": 1, "_zone": 1}], "_hasFarm": false, "_meeplePosition": {"x": 0.3, "y": 0.29}, "_shields": 0, "_type": 2},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 1, "_zone": 2}, {"_side": 2, "_zone": 1}], "_hasFarm": false, "_meeplePosition": {"x": 0.34, "y": -0.39}, "_shields": 0, "_type": 2},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 2, "_zone": 2}, {"_side": 3, "_zone": 1}], "_hasFarm": false, "_meeplePosition": {"x": -0.34, "y": -0.3}, "_shields": 0, "_type": 2}
+      ]
+    },
+    {
+      "Name": "starting_path_c-p-f-p", "Guid": "cdff52275205d224b8fc7326ce07dc11", "_set": 0, "_count": 1, "_north": 2, "_east": 1, "_south": 0, "_west": 1,
+      "_segments": [
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 0, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": 0.01, "y": 0.38}, "_shields": 0, "_type": 1},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 1, "_zone": 0}, {"_side": 3, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": 0.11, "y": 0.07}, "_shields": 0, "_type": 0},
+        {"_adjacentCitySegments": [0], "_connections": [{"_side": 1, "_zone": 1}, {"_side": 3, "_zone": 2}], "_hasFarm": false, "_meeplePosition": {"x": 0.1, "y": 0.17}, "_shields": 0, "_type": 2},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 1, "_zone": 2}, {"_side": 2, "_zone": 0}, {"_side": 3, "_zone": 1}], "_hasFarm": false, "_meeplePosition": {"x": -0.06, "y": -0.21}, "_shields": 0, "_type": 2}
+      ]
+    },
+    {
+      "Name": "starting_river_p-p-r-f", "Guid": "29282d58c05fc284981d41646aacbb2f", "_set": 1, "_count": 1, "_north": 1, "_east": 1, "_south": 3, "_west": 0,
+      "_segments": [
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 2, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": 0.01, "y": -0.28}, "_shields": 0, "_type": 5},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 0, "_zone": 0}, {"_side": 1, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": 0.16, "y": 0.18}, "_shields": 0, "_type": 0},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 0, "_zone": 2}, {"_side": 1, "_zone": 1}], "_hasFarm": false, "_meeplePosition": {"x": 0.26, "y": 0.27}, "_shields": 0, "_type": 2},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 1, "_zone": 2}, {"_side": 2, "_zone": 1}], "_hasFarm": false, "_meeplePosition": {"x": 0.3, "y": -0.26}, "_shields": 0, "_type": 2},
+        {"_adjacentCitySegments": [], "_connections": [{"_side": 0, "_zone": 1}, {"_side": 2, "_zone": 2}, {"_side": 3, "_zone": 0}], "_hasFarm": false, "_meeplePosition": {"x": -0.28, "y": 0.04}, "_shields": 0, "_type": 2}
+      ]
+    }
+  ]
+}
