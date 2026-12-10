@@ -17,12 +17,17 @@ namespace Carcassonne {
         [SerializeField] private Button[] _modes;
         [SerializeField] private Button[] _bots;
         [SerializeField] private Button[] _colors;
-        [SerializeField] private Image _menuMeeple;
         [SerializeField] private Button _start;
         [SerializeField] private Button _restart;
         [SerializeField] private Button _fitBoard;
         [SerializeField] private Button _openRules;
         [SerializeField] private Button _closeRules;
+        [SerializeField] private ScrollRect _rulesScroll;
+        [SerializeField] private Image _rulesPage;
+        [SerializeField] private Sprite[] _rulesPages;
+        [SerializeField] private Button _previousRule;
+        [SerializeField] private Button _nextRule;
+        [SerializeField] private Text _rulesPageNumber;
         [SerializeField] private Button _openTrack;
         [SerializeField] private Button _openResultsTrack;
         [SerializeField] private Button _closeTrack;
@@ -33,15 +38,17 @@ namespace Carcassonne {
         [SerializeField] private Text _instruction;
         [SerializeField] private Image _activeMeeple;
         [SerializeField] private Toggle _legalMoves;
+        [SerializeField] private Button _confirmTile;
         [SerializeField] private GameObject _figureActions;
         [SerializeField] private Button _normalMeeple;
         [SerializeField] private Button _abbot;
         [SerializeField] private Button _skipMeeple;
         [SerializeField] private Button _recallAbbot;
 
-        private static readonly Color _selected = new(0.28f, 0.43f, 0.32f);
-        private static readonly Color _unselected = new(0.15f, 0.25f, 0.20f);
+        private static readonly Color _selected = new Color32(66, 99, 148, 255);
+        private static readonly Color _unselected = new Color32(38, 71, 119, 255);
         private int _botCount = 1;
+        private int _rulesPageIndex;
         private PlayerColor _humanColor = PlayerColor.Black;
         private bool _expansions;
         private CanvasGroup _menuGroup;
@@ -61,8 +68,11 @@ namespace Carcassonne {
             _backToMenu.onClick.AddListener(OpenMenu);
             _resultsMenu.onClick.AddListener(OpenMenu);
             _fitBoard.onClick.AddListener(_gameView.FrameBoard);
+            _confirmTile.onClick.AddListener(_gameView.ConfirmTile);
             _openRules.onClick.AddListener(() => SetRulesVisible(true));
             _closeRules.onClick.AddListener(() => SetRulesVisible(false));
+            _previousRule.onClick.AddListener(() => ShowRulesPage(_rulesPageIndex - 1));
+            _nextRule.onClick.AddListener(() => ShowRulesPage(_rulesPageIndex + 1));
             _openTrack.onClick.AddListener(() => SetTrackVisible(true));
             _openResultsTrack.onClick.AddListener(() => SetTrackVisible(true));
             _closeTrack.onClick.AddListener(() => SetTrackVisible(false));
@@ -84,7 +94,12 @@ namespace Carcassonne {
             _gameView.HoveredFeatureChanged -= RefreshInstruction;
         }
 
-        private void Start() => Refresh();
+        private void Start() {
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            Screen.SetResolution(1920, 1080, FullScreenMode.FullScreenWindow);
+#endif
+            Refresh();
+        }
 
         private void BindChoices(Button[] choices, Action<int> select) {
             for (int index = 0; index < choices.Length; index++) {
@@ -114,7 +129,25 @@ namespace Carcassonne {
         private void SetRulesVisible(bool visible) {
             _rules.SetActive(visible);
             RefreshInteractivity();
+            if (visible) ShowRulesPage(0);
             Focus(visible ? _closeRules : _openRules);
+        }
+
+        // Показує скан на ширину області перегляду та повертає прокрутку на початок сторінки.
+        private void ShowRulesPage(int index) {
+            _rulesPageIndex = Mathf.Clamp(index, 0, _rulesPages.Length - 1);
+            var page = _rulesPages[_rulesPageIndex];
+            _rulesPage.sprite = page;
+            _rulesPageNumber.text = $"{_rulesPageIndex + 1} / {_rulesPages.Length}";
+            _previousRule.interactable = _rulesPageIndex > 0;
+            _nextRule.interactable = _rulesPageIndex < _rulesPages.Length - 1;
+
+            Canvas.ForceUpdateCanvases();
+            float height = _rulesScroll.viewport.rect.width * page.rect.height / page.rect.width;
+            _rulesPage.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);
+            _rulesScroll.StopMovement();
+            Canvas.ForceUpdateCanvases();
+            _rulesScroll.verticalNormalizedPosition = 1f;
         }
 
         private void SetTrackVisible(bool visible) {
@@ -143,7 +176,6 @@ namespace Carcassonne {
             MarkChoice(_modes, _expansions ? 1 : 0);
             MarkChoice(_bots, _botCount - 1);
             MarkChoice(_colors, (int)_humanColor);
-            _menuMeeple.sprite = _gameView.FigureSprite(_humanColor);
         }
 
         private static void MarkChoice(Button[] choices, int selected) {
@@ -171,6 +203,8 @@ namespace Carcassonne {
             _activeMeeple.enabled = !game.ResultsReady;
             RefreshInstruction();
             _legalMoves.SetIsOnWithoutNotify(_gameView.ShowLegalMoves);
+            _confirmTile.gameObject.SetActive(_gameView.HumanPlacingTile);
+            _confirmTile.interactable = _gameView.CanConfirmTile;
             _figureActions.SetActive(_gameView.HumanPlacingFigure);
             _normalMeeple.interactable = _gameView.HasOption(MeepleType.Normal);
             _abbot.gameObject.SetActive(game.ExpansionsEnabled);
@@ -202,6 +236,7 @@ namespace Carcassonne {
                 };
             }
             if (_gameView.HumanPlacingTile) {
+                if (_gameView.CanConfirmTile) return "Підтвердьте плитку або оберіть іншу клітинку.";
                 foreach (var (_, rotation) in game.ValidPlacements) {
                     if (rotation == game.Rotation) return "Оберіть клітинку на полі.";
                 }

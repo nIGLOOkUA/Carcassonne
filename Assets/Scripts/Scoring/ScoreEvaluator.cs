@@ -99,12 +99,16 @@ namespace Carcassonne {
             return true;
         }
 
-        // Перевіряє запас, допустиму роль і відсутність фігурок в усьому об’єкті.
+        // Перевіряє запас, допустиму роль і зайнятість обраного сегмента.
         public bool CanPlaceMeeple(int segmentIndex, MeepleType type) {
             if (_turnTile == null || _figureActionTaken || segmentIndex < 0 || segmentIndex >= _turnTile.Data.Segments.Count) return false;
 
             var segment = _turnTile.Data.Segments[segmentIndex];
             if (!CanOccupy(segment, type) || GetAvailableMeeples(_activePlayerId, type) == 0) return false;
+
+            // У місті або на дорозі можуть стояти підданці на різних плитках.
+            if (segment.Type is FeatureType.City or FeatureType.Path)
+                return !_meeples.ContainsKey((_turnTile, segmentIndex));
 
             var connected = _graph.CollectConnectedSegments(_turnTile, segmentIndex, out _);
             foreach (var node in connected) {

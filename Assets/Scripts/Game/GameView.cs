@@ -13,11 +13,11 @@ namespace Carcassonne {
         [SerializeField] private TileData _riverSource;
         [SerializeField] private TileData _riverLake;
         [SerializeField] private MeepleData[] _figures = Array.Empty<MeepleData>();
-        [SerializeField, Min(0f)] private float _botDelay = 0.5f;
+        [SerializeField, Min(0f)] private float _botDelay = 1.5f;
 
-        private static readonly Color _boardColor = new(0.095f, 0.185f, 0.143f);
-        private static readonly Color _highlight = new(0.64f, 0.90f, 0.61f, 0.85f);
-        private static readonly Color _gold = new(0.95f, 0.79f, 0.45f);
+        private static readonly Color _boardColor = new Color32(24, 45, 79, 255);
+        private static readonly Color _highlight = new Color32(255, 220, 116, 216);
+        private static readonly Color _gold = new Color32(255, 202, 69, 255);
         private readonly List<SpriteRenderer> _tileViews = new();
         private readonly List<SpriteRenderer> _figureViews = new();
         private readonly List<SpriteRenderer> _markers = new();
@@ -29,12 +29,14 @@ namespace Carcassonne {
         private float _advanceAt;
         private bool _fit = true;
         private bool _inputBlocked;
+        private Vector2Int? _selectedTilePosition;
 
         public GameStateMachine Game { get; private set; }
         public bool ShowLegalMoves { get; private set; } = true;
         public MeepleType SelectedFigure { get; private set; } = MeepleType.Normal;
         public FeatureType? HoveredFeature { get; private set; }
         public bool HumanPlacingTile => Game is { State: TurnState.PlaceTile, IsBotTurn: false };
+        public bool CanConfirmTile => HumanPlacingTile && !_inputBlocked && _selectedTilePosition.HasValue;
         public bool HumanPlacingFigure => Game is { State: TurnState.PlaceMeeple, IsBotTurn: false };
         public event Action Changed;
         public event Action HoveredFeatureChanged;
@@ -102,6 +104,7 @@ namespace Carcassonne {
 
         public void OpenSetup() {
             Game = null;
+            _selectedTilePosition = null;
             SetHoveredFeature(null);
             _ghost.enabled = false;
             HideUnused(_markers, 0);
@@ -121,7 +124,16 @@ namespace Carcassonne {
         public void Rotate(int steps) {
             if (_inputBlocked || !HumanPlacingTile) return;
             Game.Rotate(steps);
+            if (_selectedTilePosition is { } position && !IsLegalTilePosition(position))
+                _selectedTilePosition = null;
             Changed?.Invoke();
+        }
+
+        // Лише підтвердження додає плитку на поле й відкриває дію з підданцем.
+        public void ConfirmTile() {
+            if (!CanConfirmTile || !Game.TryPlaceTile(_selectedTilePosition.Value)) return;
+            _ghost.enabled = false;
+            AfterAction();
         }
 
         public void SetShowLegalMoves(bool show) {
@@ -164,6 +176,7 @@ namespace Carcassonne {
         }
 
         private void AfterAction() {
+            _selectedTilePosition = null;
             SetHoveredFeature(null);
             RefreshBoard();
             SelectedFigure = HasOption(MeepleType.Normal) ? MeepleType.Normal : MeepleType.Abbot;
@@ -258,7 +271,7 @@ namespace Carcassonne {
             var mouse = Mouse.current;
             if (mouse == null || !_camera.pixelRect.Contains(mouse.position.ReadValue())) return;
             var delta = mouse.delta.ReadValue();
-            if ((mouse.rightButton.isPressed || mouse.middleButton.isPressed) && delta != Vector2.zero) {
+            if (mouse.rightButton.isPressed && delta != Vector2.zero) {
                 _fit = false;
                 _camera.transform.position -= (Vector3)(delta * (2f * _camera.orthographicSize / _camera.pixelHeight));
             }
@@ -274,34 +287,45 @@ namespace Carcassonne {
 
         // Підсвічування є підказкою. Допустимість кліку завжди перевіряє гра.
         private void HandleBoardInput() {
-            if (HumanPlacingTile && Keyboard.current is { } keyboard) {
-                if (keyboard.leftArrowKey.wasPressedThisFrame) Rotate(-1);
-                if (keyboard.rightArrowKey.wasPressedThisFrame || keyboard.rKey.wasPressedThisFrame) Rotate(1);
+            var mouse = Mouse.current;
+            if (HumanPlacingTile) {
+                PreviewTilePlacement(mouse);
+                return;
             }
 
-            var mouse = Mouse.current;
             if (mouse == null) return;
             var pointer = mouse.position.ReadValue();
             if (!_camera.pixelRect.Contains(pointer)) return;
 
-            bool click = mouse.leftButton.wasPressedThisFrame;
-            if (HumanPlacingTile) {
-                var hovered = Vector2Int.RoundToInt(_camera.ScreenToWorldPoint(pointer));
-                foreach (var (position, rotation) in Game.ValidPlacements) {
-                    if (position != hovered || rotation != Game.Rotation) continue;
-                    if (ShowLegalMoves) SetSprite(_ghost, Game.DrawnTile.Sprite, position, rotation * 90f, 1f);
-                    if (click && Game.TryPlaceTile(position)) {
-                        _ghost.enabled = false;
-                        AfterAction();
-                    }
-                    return;
-                }
-            }
-
-            if (HumanPlacingFigure && click) {
+            if (HumanPlacingFigure && mouse.leftButton.wasPressedThisFrame) {
                 int segment = HoveredSegment(pointer);
                 if (segment >= 0 && Game.TryPlaceMeeple(segment, SelectedFigure)) AfterAction();
             }
+        }
+
+        // Обрана клітинка зберігається, навіть коли курсор переходить до кнопки.
+        private void PreviewTilePlacement(Mouse mouse) {
+            if (mouse != null && mouse.leftButton.wasPressedThisFrame) {
+                var pointer = mouse.position.ReadValue();
+                if (_camera.pixelRect.Contains(pointer))
+                    ToggleTileSelection(Vector2Int.RoundToInt(_camera.ScreenToWorldPoint(pointer)));
+            }
+
+            if (_selectedTilePosition is { } position)
+                SetSprite(_ghost, Game.DrawnTile.Sprite, position, Game.Rotation * 90f, 1f);
+        }
+
+        private void ToggleTileSelection(Vector2Int position) {
+            if (!IsLegalTilePosition(position)) return;
+            _selectedTilePosition = _selectedTilePosition == position ? null : position;
+            Changed?.Invoke();
+        }
+
+        private bool IsLegalTilePosition(Vector2Int position) {
+            foreach (var placement in Game.ValidPlacements) {
+                if (placement.pos == position && placement.rotation == Game.Rotation) return true;
+            }
+            return false;
         }
 
         private int HoveredSegment(Vector2 pointer) {
