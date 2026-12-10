@@ -666,7 +666,12 @@ namespace Carcassonne {
                 Fill(shadow, Gold);
             }
             var originalMatrix = GUI.matrix;
-            if (clockwise != 0) GUIUtility.RotateAroundPivot(clockwise, rect.center);
+            if (clockwise != 0) {
+                // Повертаємо іконку навколо центра в координатах меню, а потім застосовуємо масштаб екрана.
+                Vector3 center = rect.center;
+                var rotation = Matrix4x4.Rotate(Quaternion.Euler(0f, 0f, clockwise));
+                GUI.matrix = originalMatrix * Matrix4x4.Translate(center) * rotation * Matrix4x4.Translate(-center);
+            }
             var pixels = sprite.textureRect;
             var uv = new Rect(pixels.x / sprite.texture.width, pixels.y / sprite.texture.height,
                 pixels.width / sprite.texture.width, pixels.height / sprite.texture.height);
