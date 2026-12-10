@@ -5,6 +5,13 @@ using UnityEngine;
 namespace Carcassonne {
     // Веде рахунок, запаси фігурок і дію гравця після викладання плитки.
     public sealed class ScoreEvaluator {
+        // Порядок пріоритетів для вибору позиції й повороту плитки.
+        internal enum PlacementPriority {
+            Any,
+            Extend,
+            Complete
+        }
+
         private sealed class PlayerState {
             public int Score { get; set; }
             public int NormalMeeples { get; set; } = 7;
@@ -42,10 +49,9 @@ namespace Carcassonne {
             return _board.TryGetTile(position, out var tile) && _meeples.TryGetValue((tile, segmentIndex), out meeple);
         }
 
-        // Прогнозує очки й кількість продовжених об’єктів без зміни поля або рахунку.
-        internal (int points, int extensions) EvaluatePlacement(int playerId, PlacedTile preview) {
-            int points = 0;
-            int extensions = 0;
+        // Перевіряє, чи хід завершить або продовжить свій об’єкт, без зміни поля.
+        internal PlacementPriority GetPlacementPriority(int playerId, PlacedTile preview) {
+            var priority = PlacementPriority.Any;
             var checkedSegments = new HashSet<(PlacedTile Tile, int SegmentIndex)>();
             for (int index = 0; index < preview.Data.Segments.Count; index++) {
                 var type = preview.Data.Segments[index].Type;
@@ -56,10 +62,8 @@ namespace Carcassonne {
                 var counts = CountMeeples(connected, out int majority);
                 if (!counts.TryGetValue(playerId, out int owned)) continue;
 
-                if (hasOpenConnection) extensions++;
-                else if (owned == majority) {
-                    points += GetFeaturePoints(preview, type, connected, hasOpenConnection, finalScoring: false);
-                }
+                if (hasOpenConnection) priority = PlacementPriority.Extend;
+                else if (owned == majority) return PlacementPriority.Complete;
             }
 
             // Монастирі й сади завершуються сусідньою плиткою, навіть по діагоналі.
@@ -73,10 +77,10 @@ namespace Carcassonne {
                 var offset = tile.Position - preview.Position;
                 if (Math.Abs(offset.x) > 1 || Math.Abs(offset.y) > 1) continue;
 
-                points += Math.Max(0, GetSurroundedFeaturePoints(tile, finalScoring: false, preview));
+                if (GetSurroundedFeaturePoints(tile, finalScoring: false, preview) > 0) return PlacementPriority.Complete;
             }
 
-            return (points, extensions);
+            return priority;
         }
 
         // Після стартової плитки викладаємо плитки через цей метод, щоб прив’язати фігурку до поточного ходу.

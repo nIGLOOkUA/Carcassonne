@@ -3,7 +3,7 @@ using UnityEngine;
 using Random = System.Random;
 
 namespace Carcassonne {
-    // Обирає допустиму плитку та фігурку для поточного бота.
+    // Обирає позицію й поворот плитки та фігурку для поточного бота.
     internal sealed class BotPlayerController {
         private readonly Random _random;
 
@@ -11,22 +11,20 @@ namespace Carcassonne {
             _random = random;
         }
 
-        // Навіть одне миттєве очко важить більше за всі продовження на цій плитці.
+        // Кожна допустима пара з найвищим пріоритетом має однаковий шанс.
         public (Vector2Int pos, int rotation) ChooseTile(int playerId, TileData tile,
             IReadOnlyList<(Vector2Int pos, int rotation)> placements, ScoreEvaluator scoring) {
-            int pointsWeight = tile.Segments.Count + 1;
-            int bestScore = 0;
+            var bestPriority = ScoreEvaluator.PlacementPriority.Any;
             var choices = new List<(Vector2Int pos, int rotation)>();
             foreach (var placement in placements) {
                 var preview = new PlacedTile(tile, placement.pos, placement.rotation);
-                var (points, extensions) = scoring.EvaluatePlacement(playerId, preview);
-                int score = points * pointsWeight + extensions;
-                if (score > bestScore) {
-                    bestScore = score;
+                var priority = scoring.GetPlacementPriority(playerId, preview);
+                if (priority > bestPriority) {
+                    bestPriority = priority;
                     choices.Clear();
                 }
 
-                if (score == bestScore) choices.Add(placement);
+                if (priority == bestPriority) choices.Add(placement);
             }
 
             return choices[_random.Next(choices.Count)];
