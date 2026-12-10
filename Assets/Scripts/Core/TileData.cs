@@ -2,12 +2,10 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Carcassonne
-{
+namespace Carcassonne {
     // Спільний опис усіх копій плитки в початковій орієнтації.
     [CreateAssetMenu(fileName = "TileData", menuName = "Carcassonne/Плитка")]
-    public sealed class TileData : ScriptableObject
-    {
+    public sealed class TileData : ScriptableObject {
         [SerializeField] private Sprite _sprite = null;
         [SerializeField] private TileSet _set = TileSet.Base;
         [SerializeField, Min(0)] private int _count = 0;
@@ -25,8 +23,7 @@ namespace Carcassonne
         public IReadOnlyList<FeatureSegment> Segments => _segments;
 
         // Повертає грань із початкового опису плитки.
-        public EdgeType GetEdge(TileSide side) => side switch
-        {
+        public EdgeType GetEdge(TileSide side) => side switch {
             TileSide.North => _north,
             TileSide.East => _east,
             TileSide.South => _south,

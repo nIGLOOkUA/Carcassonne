@@ -1,5 +1,4 @@
-namespace Carcassonne
-{
+namespace Carcassonne {
     // Тип місцевості по центру грані плитки.
     public enum EdgeType {
         Field,
@@ -17,7 +16,7 @@ namespace Carcassonne
     }
 
     public enum FeatureType {
-        Road,
+        Path,
         City,
         Field,
         Cloister,
