@@ -40,11 +40,12 @@ namespace Carcassonne {
         }
 
         // Рахує плитку об’єкта та всіх зайнятих сусідів, включно з діагональними.
-        public int CountTilesAround(PlacedTile tile) {
+        public int CountTilesAround(PlacedTile tile, PlacedTile preview = null) {
             int count = 0;
             for (int y = -1; y <= 1; y++) {
                 for (int x = -1; x <= 1; x++) {
-                    if (_board.TryGetTile(tile.Position + new Vector2Int(x, y), out _)) count++;
+                    var position = tile.Position + new Vector2Int(x, y);
+                    if (preview?.Position == position || _board.TryGetTile(position, out _)) count++;
                 }
             }
 

@@ -19,6 +19,7 @@ namespace Carcassonne {
         private readonly BoardGrid _board = new();
         private readonly Queue<TileData> _deck = new();
         private readonly Random _random;
+        private readonly BotPlayerController _bot;
         private readonly List<PlayerColor> _playerColors = new();
         private readonly List<PlacedTile> _placedTiles = new();
         private readonly List<(int segmentIndex, MeepleType type)> _meepleOptions = new();
@@ -56,6 +57,7 @@ namespace Carcassonne {
             ExpansionsEnabled = expansionsEnabled;
             CurrentPlayerId = firstPlayerId;
             _random = random ?? new Random();
+            _bot = new BotPlayerController(_random);
             _state = new SetupState(tiles, baseStarter, riverSource, riverLake, botCount, humanColor);
         }
 
@@ -180,37 +182,18 @@ namespace Carcassonne {
             return true;
         }
 
-        // Бот випадково обирає серед ходів однакового пріоритету.
+        // Викладає обрану ботом плитку через звичайні правила ходу.
         internal void PlaceBotTile() {
-            int bestPriority = 0;
-            var choices = new List<(Vector2Int pos, int rotation)>();
-            foreach (var placement in _validPlacements) {
-                var preview = new PlacedTile(DrawnTile, placement.pos, placement.rotation);
-                int priority = _scoring.GetCityPlacementPriority(CurrentPlayerId, preview);
-                if (priority > bestPriority) {
-                    bestPriority = priority;
-                    choices.Clear();
-                }
-
-                if (priority == bestPriority) choices.Add(placement);
-            }
-
-            var selected = choices[_random.Next(choices.Count)];
+            var selected = _bot.ChooseTile(CurrentPlayerId, DrawnTile, _validPlacements, _scoring);
             PlaceTile(selected.pos, selected.rotation);
         }
 
-        // Серед дій із фігуркою є також відкликання абата й пропуск.
+        // Без доступного розміщення бот відкликає абата або пропускає дію.
         internal void PlayBotMeeple() {
-            bool canRecall = CanRecallAbbot;
-            int option = _random.Next(_meepleOptions.Count + (canRecall ? 2 : 1));
-            if (option < _meepleOptions.Count) {
-                var (segmentIndex, type) = _meepleOptions[option];
-                PlaceMeeple(segmentIndex, type);
-            } else if (canRecall && option == _meepleOptions.Count) {
-                RecallAbbot();
-            } else {
-                ChangeState(new EvaluateTurnState());
-            }
+            if (_bot.ChooseMeeple(_meepleOptions) is { } selected && PlaceMeeple(selected.segmentIndex, selected.type)) return;
+            if (RecallAbbot()) return;
+
+            ChangeState(new EvaluateTurnState());
         }
 
         internal void ScoreCompleted() => _scoring.ScoreCompleted();

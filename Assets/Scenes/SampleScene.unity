@@ -462,4 +462,4 @@ MonoBehaviour:
   _scoreCard: {fileID: -6846862959544605724, guid: f27638c96c1ac134f80d69b099b5dfb8, type: 3}
   _botCount: 1
   _expansions: 0
-  _botDelay: 0.6
+  _botDelay: 0.5
