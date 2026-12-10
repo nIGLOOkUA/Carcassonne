@@ -43,8 +43,8 @@ namespace Carcassonne {
         [SerializeField] private ResultRow[] _results;
         [SerializeField] private TrackRow[] _trackRows;
         [SerializeField] private Text _winner;
-        private static readonly Color _active = new(0.20f, 0.32f, 0.25f);
-        private static readonly Color _inactive = new(0.076f, 0.14f, 0.11f);
+        private static readonly Color _active = new Color32(48, 78, 128, 255);
+        private static readonly Color _inactive = new Color32(16, 30, 57, 255);
 
         // Центри клітинок на наявному зображенні планшета, 650 × 449.
         private static readonly Vector2Int[] _scorePositions = {
