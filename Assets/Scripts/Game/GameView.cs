@@ -89,11 +89,11 @@ namespace Carcassonne {
         }
 
         // Починає партію з параметрами, вибраними в головному меню.
-        public void StartGame(bool expansions, int botCount, PlayerColor humanColor, int firstPlayerId) {
+        public void StartGame(bool expansions, int botCount, PlayerColor humanColor) {
             _inputBlocked = false;
             _fit = true;
             Game = new GameStateMachine(_tiles, _baseStarter, _riverSource, _riverLake,
-                expansions, botCount, humanColor, firstPlayerId);
+                expansions, botCount, humanColor);
             Game.Advance();
             AfterAction();
             Canvas.ForceUpdateCanvases();

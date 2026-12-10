@@ -17,8 +17,6 @@ namespace Carcassonne {
         [SerializeField] private Button[] _modes;
         [SerializeField] private Button[] _bots;
         [SerializeField] private Button[] _colors;
-        [SerializeField] private Button _firstPlayer;
-        [SerializeField] private Text _firstPlayerLabel;
         [SerializeField] private Image _menuMeeple;
         [SerializeField] private Button _start;
         [SerializeField] private Button _restart;
@@ -44,7 +42,6 @@ namespace Carcassonne {
         private static readonly Color _selected = new(0.28f, 0.43f, 0.32f);
         private static readonly Color _unselected = new(0.15f, 0.25f, 0.20f);
         private int _botCount = 1;
-        private int _firstPlayerId;
         private PlayerColor _humanColor = PlayerColor.Black;
         private bool _expansions;
         private CanvasGroup _menuGroup;
@@ -56,15 +53,8 @@ namespace Carcassonne {
             _hudGroup = GroupFor(_hud);
             _resultsGroup = GroupFor(_results);
             BindChoices(_modes, index => _expansions = index == 1);
-            BindChoices(_bots, index => {
-                _botCount = index + 1;
-                if (_firstPlayerId > _botCount) _firstPlayerId = 0;
-            });
+            BindChoices(_bots, index => _botCount = index + 1);
             BindChoices(_colors, index => _humanColor = (PlayerColor)index);
-            _firstPlayer.onClick.AddListener(() => {
-                _firstPlayerId = (_firstPlayerId + 1) % (_botCount + 1);
-                RefreshMenu();
-            });
 
             _start.onClick.AddListener(StartGame);
             _restart.onClick.AddListener(StartGame);
@@ -110,7 +100,7 @@ namespace Carcassonne {
         private void StartGame() {
             _track.SetActive(false);
             _rules.SetActive(false);
-            _gameView.StartGame(_expansions, _botCount, _humanColor, _firstPlayerId);
+            _gameView.StartGame(_expansions, _botCount, _humanColor);
             Focus(_fitBoard);
         }
 
@@ -153,7 +143,6 @@ namespace Carcassonne {
             MarkChoice(_modes, _expansions ? 1 : 0);
             MarkChoice(_bots, _botCount - 1);
             MarkChoice(_colors, (int)_humanColor);
-            _firstPlayerLabel.text = _firstPlayerId == 0 ? "Ви" : ScoreboardUI.PlayerName(_firstPlayerId);
             _menuMeeple.sprite = _gameView.FigureSprite(_humanColor);
         }
 

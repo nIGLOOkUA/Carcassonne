@@ -29,7 +29,7 @@ namespace Carcassonne {
         private int[] _turnScores;
 
         public TurnState State => _state.Phase;
-        public int CurrentPlayerId { get; private set; }
+        public int CurrentPlayerId { get; private set; } = 0; // Людина завжди починає партію.
         public bool IsBotTurn => CurrentPlayerId != 0;
         public bool ExpansionsEnabled { get; }
         public int RemainingTiles => _deck.Count;
@@ -45,17 +45,15 @@ namespace Carcassonne {
 
         public GameStateMachine(IEnumerable<TileData> tiles, TileData baseStarter, TileData riverSource,
             TileData riverLake, bool expansionsEnabled, int botCount, PlayerColor humanColor = PlayerColor.Black,
-            int firstPlayerId = 0, Random random = null) {
+            Random random = null) {
             if (tiles == null) throw new ArgumentNullException(nameof(tiles));
             if (botCount < 1 || botCount > 4) throw new ArgumentOutOfRangeException(nameof(botCount));
-            if (firstPlayerId < 0 || firstPlayerId > botCount) throw new ArgumentOutOfRangeException(nameof(firstPlayerId));
             if (!Enum.IsDefined(typeof(PlayerColor), humanColor)) throw new ArgumentOutOfRangeException(nameof(humanColor));
             if (expansionsEnabled && (riverSource == null || riverLake == null || riverSource == riverLake))
                 throw new ArgumentException("Потрібні окремі плитки витоку й озера.");
             if (!expansionsEnabled && baseStarter == null) throw new ArgumentNullException(nameof(baseStarter));
 
             ExpansionsEnabled = expansionsEnabled;
-            CurrentPlayerId = firstPlayerId;
             _random = random ?? new Random();
             _bot = new BotPlayerController(_random);
             _state = new SetupState(tiles, baseStarter, riverSource, riverLake, botCount, humanColor);
