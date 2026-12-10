@@ -14,6 +14,7 @@ namespace Carcassonne {
 
         private sealed class PlayerState {
             public int Score { get; set; }
+            public Dictionary<FeatureType, int> FeatureScores { get; } = new();
             public int NormalMeeples { get; set; } = 7;
             public int Abbots { get; set; }
         }
@@ -37,6 +38,10 @@ namespace Carcassonne {
         }
 
         public int GetScore(int playerId) => _players[playerId].Score;
+
+        // Повертає суму очок за цей тип об’єкта за всю партію.
+        public int GetFeatureScore(int playerId, FeatureType type) =>
+            _players[playerId].FeatureScores.GetValueOrDefault(type);
 
         public int GetAvailableMeeples(int playerId, MeepleType type) => type switch {
             MeepleType.Normal => _players[playerId].NormalMeeples,
@@ -148,7 +153,7 @@ namespace Carcassonne {
             _board.TryGetTile(position, out var tile);
             int points = _graph.CountTilesAround(tile);
             var player = _players[_activePlayerId];
-            player.Score += points;
+            AddPoints(player, tile.Data.Segments[segmentIndex].Type, points);
             player.Abbots++;
             _meeples.Remove((tile, segmentIndex));
             _figureActionTaken = true;
@@ -191,7 +196,7 @@ namespace Carcassonne {
                 checkedSegments.UnionWith(connected);
 
                 int points = GetFeaturePoints(node.Tile, type, connected, hasOpenConnection, finalScoring);
-                if (points >= 0) AwardPointsAndReturnMeeples(connected, points);
+                if (points >= 0) AwardPointsAndReturnMeeples(connected, type, points);
             }
         }
 
@@ -258,10 +263,10 @@ namespace Carcassonne {
         }
 
         // Кожен лідер отримує повну суму. Фігурки повертаються до запасу всіх власників.
-        private void AwardPointsAndReturnMeeples(HashSet<(PlacedTile Tile, int SegmentIndex)> connected, int points) {
+        private void AwardPointsAndReturnMeeples(HashSet<(PlacedTile Tile, int SegmentIndex)> connected, FeatureType type, int points) {
             var counts = CountMeeples(connected, out int majority);
             foreach (var entry in counts) {
-                if (entry.Value == majority) _players[entry.Key].Score += points;
+                if (entry.Value == majority) AddPoints(_players[entry.Key], type, points);
             }
 
             foreach (var node in connected) {
@@ -272,6 +277,12 @@ namespace Carcassonne {
                 else
                     player.NormalMeeples++;
             }
+        }
+
+        // Загальний рахунок і розбивку оновлюємо разом у місці нарахування.
+        private static void AddPoints(PlayerState player, FeatureType type, int points) {
+            player.Score += points;
+            player.FeatureScores[type] = player.FeatureScores.GetValueOrDefault(type) + points;
         }
     }
 }
