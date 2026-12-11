@@ -35,7 +35,6 @@ namespace Carcassonne {
         [SerializeField] private Button _resultsMenu;
         [SerializeField] private Text _mode;
         [SerializeField] private Text _activePlayer;
-        [SerializeField] private Text _instruction;
         [SerializeField] private Image _activeMeeple;
         [SerializeField] private Toggle _legalMoves;
         [SerializeField] private Button _confirmTile;
@@ -45,8 +44,11 @@ namespace Carcassonne {
         [SerializeField] private Button _skipMeeple;
         [SerializeField] private Button _recallAbbot;
 
-        private static readonly Color _selected = new Color32(66, 99, 148, 255);
-        private static readonly Color _unselected = new Color32(38, 71, 119, 255);
+        private static readonly Color _selected = new Color32(224, 161, 38, 255);
+        private static readonly Color _menuUnselected = new Color32(179, 151, 117, 255);
+        private static readonly Color _unselected = new Color32(59, 38, 24, 255);
+        private static readonly Color _selectedInk = new Color32(36, 22, 11, 255);
+        private static readonly Color _cream = new Color32(245, 239, 230, 255);
         private int _botCount = 1;
         private int _rulesPageIndex;
         private PlayerColor _humanColor = PlayerColor.Black;
@@ -86,12 +88,10 @@ namespace Carcassonne {
 
         private void OnEnable() {
             _gameView.Changed += Refresh;
-            _gameView.HoveredFeatureChanged += RefreshInstruction;
         }
 
         private void OnDisable() {
             _gameView.Changed -= Refresh;
-            _gameView.HoveredFeatureChanged -= RefreshInstruction;
         }
 
         private void Start() {
@@ -155,7 +155,8 @@ namespace Carcassonne {
             _gameView.SetInputBlocked(visible);
             if (visible) _scoreboard.RenderTrack(_gameView);
             RefreshInteractivity();
-            Focus(visible ? _closeTrack : _results.activeSelf ? _openResultsTrack : _openTrack);
+            if (visible) Focus(_closeTrack);
+            else Focus(_results.activeSelf ? _openResultsTrack : _openTrack);
         }
 
         // При відкритому діалозі клавіатура керує лише його кнопками.
@@ -180,7 +181,18 @@ namespace Carcassonne {
 
         private static void MarkChoice(Button[] choices, int selected) {
             for (int i = 0; i < choices.Length; i++)
-                choices[i].image.color = i == selected ? _selected : _unselected;
+                SetChoiceStyle(choices[i], i == selected, _menuUnselected, _selectedInk);
+        }
+
+        // Вибір у групі залишається помітним після переходу фокуса на іншу кнопку.
+        private static void SetChoiceStyle(Button button, bool selected, Color unselected, Color unselectedInk) {
+            button.image.color = selected ? _selected : unselected;
+            button.transform.localScale = selected ? Vector3.one * 1.04f : Vector3.one;
+
+            var label = button.GetComponentInChildren<Text>(includeInactive: true);
+            label.color = selected ? _selectedInk : unselectedInk;
+            label.fontStyle = selected ? FontStyle.Bold : FontStyle.Normal;
+            button.GetComponent<Outline>().effectDistance = Vector2.one * (selected ? 3f : 1.5f);
         }
 
         // Панелі оновлюються після зміни ходу, рахунку чи вибраної дії.
@@ -201,7 +213,6 @@ namespace Carcassonne {
                 game.IsBotTurn ? $"Хід бота {game.CurrentPlayerId}" : "Ваш хід";
             _activeMeeple.sprite = _gameView.FigureSprite(game.PlayerColors[game.CurrentPlayerId]);
             _activeMeeple.enabled = !game.ResultsReady;
-            RefreshInstruction();
             _legalMoves.SetIsOnWithoutNotify(_gameView.ShowLegalMoves);
             _confirmTile.gameObject.SetActive(_gameView.HumanPlacingTile);
             _confirmTile.interactable = _gameView.CanConfirmTile;
@@ -210,8 +221,8 @@ namespace Carcassonne {
             _abbot.gameObject.SetActive(game.ExpansionsEnabled);
             _abbot.interactable = _gameView.HasOption(MeepleType.Abbot);
             _recallAbbot.gameObject.SetActive(_gameView.HumanPlacingFigure && game.CanRecallAbbot);
-            _normalMeeple.image.color = _gameView.SelectedFigure == MeepleType.Normal ? _selected : _unselected;
-            _abbot.image.color = _gameView.SelectedFigure == MeepleType.Abbot ? _selected : _unselected;
+            SetChoiceStyle(_normalMeeple, _gameView.SelectedFigure == MeepleType.Normal, _unselected, _cream);
+            SetChoiceStyle(_abbot, _gameView.SelectedFigure == MeepleType.Abbot, _unselected, _cream);
 
             _tilePreview.Render(game, _gameView.HumanPlacingTile);
             _scoreboard.Render(_gameView);
@@ -220,44 +231,5 @@ namespace Carcassonne {
                 if (!resultsWereVisible) Focus(_restart);
             }
         }
-
-        private void RefreshInstruction() {
-            if (_gameView.Game is { } game) _instruction.text = GetInstruction(game);
-        }
-
-        private string GetInstruction(GameStateMachine game) {
-            if (game.ResultsReady) return string.Empty;
-            if (game.IsBotTurn) {
-                return game.State switch {
-                    TurnState.PlaceTile => "Бот обирає місце для плитки.",
-                    TurnState.PlaceMeeple => "Бот обирає місце для фігурки.",
-                    TurnState.ScoreCompleted => "Підрахунок очок за хід.",
-                    _ => "Підготовка наступного ходу."
-                };
-            }
-            if (_gameView.HumanPlacingTile) {
-                if (_gameView.CanConfirmTile) return "Підтвердьте плитку або оберіть іншу клітинку.";
-                foreach (var (_, rotation) in game.ValidPlacements) {
-                    if (rotation == game.Rotation) return "Оберіть клітинку на полі.";
-                }
-                return "Для цього повороту місця немає. Поверніть плитку.";
-            }
-            if (_gameView.HumanPlacingFigure) {
-                if (_gameView.HoveredFeature is { } feature) return $"Обраний об’єкт  ·  {FeatureName(feature)}";
-                return game.MeepleOptions.Count > 0
-                    ? "Оберіть позначку на плитці або пропустіть дію."
-                    : "Вільних місць для фігурки немає.";
-            }
-            return "Підготовка наступного ходу.";
-        }
-
-        private static string FeatureName(FeatureType type) => type switch {
-            FeatureType.Path => "Дорога",
-            FeatureType.City => "Місто",
-            FeatureType.Field => "Поле",
-            FeatureType.Cloister => "Монастир",
-            FeatureType.Garden => "Сад",
-            _ => "Річка"
-        };
     }
 }

@@ -9,7 +9,6 @@ namespace Carcassonne {
         [Serializable]
         private sealed class PlayerRow {
             [SerializeField] public GameObject Root;
-            [SerializeField] public Image Background;
             [SerializeField] public Image Meeple;
             [SerializeField] public Text Name;
             [SerializeField] public Text Reserve;
@@ -43,8 +42,13 @@ namespace Carcassonne {
         [SerializeField] private ResultRow[] _results;
         [SerializeField] private TrackRow[] _trackRows;
         [SerializeField] private Text _winner;
-        private static readonly Color _active = new Color32(48, 78, 128, 255);
-        private static readonly Color _inactive = new Color32(16, 30, 57, 255);
+        private static readonly Color _active = new Color32(109, 71, 40, 255);
+        private static readonly Color _inactive = new Color32(59, 38, 24, 255);
+        private static readonly Color _gold = new Color32(242, 193, 78, 255);
+        private static readonly Color _cream = new Color32(245, 239, 230, 255);
+        private const float TrackWidth = 650f;
+        private const float TrackHeight = 449f;
+        private const float TrackCellWidth = 58f;
 
         // Центри клітинок на наявному зображенні планшета, 650 × 449.
         private static readonly Vector2Int[] _scorePositions = {
@@ -68,7 +72,7 @@ namespace Carcassonne {
                 row.Root.SetActive(visible);
                 if (!visible) continue;
 
-                row.Background.color = !game.ResultsReady && id == game.CurrentPlayerId ? _active : _inactive;
+                row.Name.color = !game.ResultsReady && id == game.CurrentPlayerId ? _gold : _cream;
                 row.Meeple.sprite = view.FigureSprite(game.PlayerColors[id]);
                 row.Name.text = PlayerName(id);
                 row.Reserve.text = $"Міпли {game.GetAvailableMeeples(id, MeepleType.Normal)}";
@@ -109,7 +113,7 @@ namespace Carcassonne {
             _winner.text = winners.Count == 1 ? $"Переможець  ·  {winners[0]}" : $"Спільна перемога  ·  {string.Join(", ", winners)}";
         }
 
-        // Повні кола показуємо у підписі, а фігурку ставимо на залишок від 50.
+        // Ставимо фігурку на поділку; під планшетом показуємо лише імена.
         public void RenderTrack(GameView view) {
             var game = view.Game;
             for (int id = 0; id < _trackRows.Length; id++) {
@@ -127,13 +131,16 @@ namespace Carcassonne {
                 }
 
                 var center = _scorePositions[slot];
-                var anchor = new Vector2(center.x / 650f, 1f - center.y / 449f);
-                row.Token.rectTransform.anchorMin = anchor;
-                row.Token.rectTransform.anchorMax = anchor;
-                row.Token.rectTransform.anchoredPosition = new Vector2(-5 + overlap * 8, 0);
+                var anchor = new Vector2((center.x - 5 + overlap * 8) / TrackWidth, 1f - center.y / TrackHeight);
+                // Пропорційні прив’язки масштабують фігурку разом із планшетом.
+                float radius = TrackCellWidth * GameView.MeepleSizeInTiles / 2f;
+                var halfSize = new Vector2(radius / TrackWidth, radius / TrackHeight);
+                row.Token.rectTransform.anchorMin = anchor - halfSize;
+                row.Token.rectTransform.anchorMax = anchor + halfSize;
+                row.Token.rectTransform.offsetMin = Vector2.zero;
+                row.Token.rectTransform.offsetMax = Vector2.zero;
                 row.Token.sprite = row.Meeple.sprite = view.FigureSprite(game.PlayerColors[id]);
-                int laps = score - slot;
-                row.Label.text = laps > 0 ? $"{PlayerName(id)}  {score}  (+{laps})" : $"{PlayerName(id)}  {score}";
+                row.Label.text = PlayerName(id);
             }
         }
 

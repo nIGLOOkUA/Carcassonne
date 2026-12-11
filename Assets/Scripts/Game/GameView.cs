@@ -2,12 +2,16 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
 namespace Carcassonne {
     // Показує поле та передає ігрові дії до машини станів.
     public sealed class GameView : MonoBehaviour {
+        // Найбільший вимір фігурки як частка сторони плитки.
+        public const float MeepleSizeInTiles = 0.45f;
+
         [SerializeField] private Camera _camera;
-        [SerializeField] private RectTransform _boardArea;
+        [SerializeField] private RawImage _boardImage;
         [SerializeField] private TileData[] _tiles = Array.Empty<TileData>();
         [SerializeField] private TileData _baseStarter;
         [SerializeField] private TileData _riverSource;
@@ -15,14 +19,16 @@ namespace Carcassonne {
         [SerializeField] private MeepleData[] _figures = Array.Empty<MeepleData>();
         [SerializeField, Min(0f)] private float _botDelay = 1.5f;
 
-        private static readonly Color _boardColor = new Color32(24, 45, 79, 255);
         private static readonly Color _highlight = new Color32(255, 220, 116, 216);
         private static readonly Color _gold = new Color32(255, 202, 69, 255);
+        private static readonly Color32 _markerCenter = new Color32(24, 45, 79, 255);
         private readonly List<SpriteRenderer> _tileViews = new();
         private readonly List<SpriteRenderer> _figureViews = new();
         private readonly List<SpriteRenderer> _markers = new();
         private readonly Vector3[] _boardCorners = new Vector3[4];
         private Canvas _canvas;
+        private Rect _boardViewport;
+        private RenderTexture _boardTexture;
         private SpriteRenderer _ghost;
         private Sprite _cellMarker;
         private Sprite _figureMarker;
@@ -42,8 +48,7 @@ namespace Carcassonne {
         public event Action HoveredFeatureChanged;
 
         private void Awake() {
-            _canvas = _boardArea.GetComponentInParent<Canvas>(includeInactive: true);
-            _camera.backgroundColor = _boardColor;
+            _canvas = _boardImage.GetComponentInParent<Canvas>(includeInactive: true);
             _ghost = CreateSprite("Прев’ю плитки", 1);
             _ghost.color = new Color(1f, 1f, 1f, 0.72f);
             _cellMarker = CreateMarkerSprite(circle: false);
@@ -51,6 +56,7 @@ namespace Carcassonne {
         }
 
         private void OnDestroy() {
+            ReleaseBoardTexture();
             if (_cellMarker != null) {
                 Destroy(_cellMarker.texture);
                 Destroy(_cellMarker);
@@ -63,32 +69,54 @@ namespace Carcassonne {
 
         private void Update() {
             _ghost.enabled = false;
+            if (Game != null) UpdateViewport();
             if (Game == null || _inputBlocked || Game.ResultsReady) {
                 HideUnused(_markers, 0);
                 return;
             }
 
-            UpdateViewport();
             MoveCamera();
             AdvanceGame();
             HandleBoardInput();
             RefreshMarkers();
         }
 
-        // Межі прозорої ділянки HUD визначають область рендерингу й кліків камери.
+        // Камера малює плитки поверх спільного дерев’яного тла через прозору текстуру.
         private void UpdateViewport() {
-            _boardArea.GetWorldCorners(_boardCorners);
+            _boardImage.rectTransform.GetWorldCorners(_boardCorners);
             var min = RectTransformUtility.WorldToScreenPoint(null, _boardCorners[0]);
             var max = RectTransformUtility.WorldToScreenPoint(null, _boardCorners[2]);
-            if (max.x <= min.x || max.y <= min.y) return;
+            int width = Mathf.RoundToInt(max.x - min.x);
+            int height = Mathf.RoundToInt(max.y - min.y);
+            if (width < 1 || height < 1) return;
 
-            var viewport = Rect.MinMaxRect(min.x, min.y, max.x, max.y);
-            if (_camera.pixelRect == viewport) return;
-
-            _camera.pixelRect = viewport;
-            _camera.aspect = viewport.width / viewport.height;
-            if (_fit) FitBoard();
+            _boardViewport = new Rect(min, new Vector2(width, height));
+            if (_boardTexture == null || _boardTexture.width != width || _boardTexture.height != height) {
+                ReleaseBoardTexture();
+                _boardTexture = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32) {
+                    name = "Зображення ігрового поля",
+                    wrapMode = TextureWrapMode.Clamp
+                };
+                _camera.targetTexture = _boardTexture;
+                _boardImage.texture = _boardTexture;
+                _camera.aspect = (float)width / height;
+                if (_fit) FitBoard();
+            }
+            _camera.enabled = true;
         }
+
+        private void ReleaseBoardTexture() {
+            if (_boardTexture == null) return;
+            if (_camera != null) _camera.targetTexture = null;
+            if (_boardImage != null) _boardImage.texture = null;
+            _boardTexture.Release();
+            Destroy(_boardTexture);
+            _boardTexture = null;
+        }
+
+        // Пікселі текстури поля відлічуються від нижнього лівого кута області Canvas.
+        private Vector3 BoardWorldPoint(Vector2 pointer) =>
+            _camera.ScreenToWorldPoint(pointer - _boardViewport.position);
 
         // Починає партію з параметрами, вибраними в головному меню.
         public void StartGame(bool expansions, int botCount, PlayerColor humanColor) {
@@ -104,6 +132,8 @@ namespace Carcassonne {
 
         public void OpenSetup() {
             Game = null;
+            _camera.enabled = false;
+            ReleaseBoardTexture();
             _selectedTilePosition = null;
             SetHoveredFeature(null);
             _ghost.enabled = false;
@@ -228,7 +258,7 @@ namespace Carcassonne {
                     bool farmer = tile.Data.Segments[segment].Type == FeatureType.Field;
                     var sprite = FigureSprite(Game.PlayerColors[meeple.PlayerId], meeple.Type);
                     var position = (Vector2)tile.Position + tile.GetMeeplePosition(segment);
-                    SetSprite(_figureViews[figureCount++], sprite, position, farmer ? 90f : 0f, 0.45f);
+                    SetSprite(_figureViews[figureCount++], sprite, position, farmer ? 90f : 0f, MeepleSizeInTiles);
                 }
             }
             HideUnused(_tileViews, tileCount);
@@ -269,7 +299,7 @@ namespace Carcassonne {
             }
 
             var mouse = Mouse.current;
-            if (mouse == null || !_camera.pixelRect.Contains(mouse.position.ReadValue())) return;
+            if (mouse == null || !_boardViewport.Contains(mouse.position.ReadValue())) return;
             var delta = mouse.delta.ReadValue();
             if (mouse.rightButton.isPressed && delta != Vector2.zero) {
                 _fit = false;
@@ -279,10 +309,10 @@ namespace Carcassonne {
             float scroll = mouse.scroll.ReadValue().y;
             if (Mathf.Approximately(scroll, 0f)) return;
             _fit = false;
-            var before = _camera.ScreenToWorldPoint(mouse.position.ReadValue());
+            var before = BoardWorldPoint(mouse.position.ReadValue());
             float factor = scroll > 0 ? 0.88f : 1f / 0.88f;
             _camera.orthographicSize = Mathf.Clamp(_camera.orthographicSize * factor, 1.2f, 80f);
-            _camera.transform.position += before - _camera.ScreenToWorldPoint(mouse.position.ReadValue());
+            _camera.transform.position += before - BoardWorldPoint(mouse.position.ReadValue());
         }
 
         // Підсвічування є підказкою. Допустимість кліку завжди перевіряє гра.
@@ -295,7 +325,7 @@ namespace Carcassonne {
 
             if (mouse == null) return;
             var pointer = mouse.position.ReadValue();
-            if (!_camera.pixelRect.Contains(pointer)) return;
+            if (!_boardViewport.Contains(pointer)) return;
 
             if (HumanPlacingFigure && mouse.leftButton.wasPressedThisFrame) {
                 int segment = HoveredSegment(pointer);
@@ -307,8 +337,8 @@ namespace Carcassonne {
         private void PreviewTilePlacement(Mouse mouse) {
             if (mouse != null && mouse.leftButton.wasPressedThisFrame) {
                 var pointer = mouse.position.ReadValue();
-                if (_camera.pixelRect.Contains(pointer))
-                    ToggleTileSelection(Vector2Int.RoundToInt(_camera.ScreenToWorldPoint(pointer)));
+                if (_boardViewport.Contains(pointer))
+                    ToggleTileSelection(Vector2Int.RoundToInt(BoardWorldPoint(pointer)));
             }
 
             if (_selectedTilePosition is { } position)
@@ -336,7 +366,8 @@ namespace Carcassonne {
             foreach (var (segment, type) in Game.MeepleOptions) {
                 if (type != SelectedFigure) continue;
 
-                Vector2 center = _camera.WorldToScreenPoint((Vector2)tile.Position + tile.GetMeeplePosition(segment));
+                Vector2 center = (Vector2)_camera.WorldToScreenPoint((Vector2)tile.Position + tile.GetMeeplePosition(segment))
+                    + _boardViewport.position;
                 float distance = (pointer - center).sqrMagnitude;
                 if (distance > nearest) continue;
                 nearest = distance;
@@ -360,7 +391,7 @@ namespace Carcassonne {
             if (HumanPlacingFigure) {
                 var mouse = Mouse.current;
                 var pointer = mouse == null ? new Vector2(-1f, -1f) : mouse.position.ReadValue();
-                int hovered = _camera.pixelRect.Contains(pointer) ? HoveredSegment(pointer) : -1;
+                int hovered = _boardViewport.Contains(pointer) ? HoveredSegment(pointer) : -1;
                 if (hovered >= 0) hoveredFeature = Game.TurnTile.Data.Segments[hovered].Type;
                 float size = Mathf.Clamp(36f * _canvas.scaleFactor * _camera.orthographicSize / _camera.pixelHeight, 0.10f, 0.30f);
                 foreach (var (segment, type) in Game.MeepleOptions) {
@@ -395,7 +426,7 @@ namespace Carcassonne {
                     if (circle) {
                         var offset = new Vector2(x + 0.5f, y + 0.5f) - Vector2.one * (size / 2f);
                         if (offset.sqrMagnitude <= 225f)
-                            pixels[y * size + x] = offset.sqrMagnitude >= 121f ? Color.white : _boardColor;
+                            pixels[y * size + x] = offset.sqrMagnitude >= 121f ? (Color32)Color.white : _markerCenter;
                     } else {
                         bool border = x == 0 || y == 0 || x == size - 1 || y == size - 1;
                         pixels[y * size + x] = new Color32(255, 255, 255, border ? (byte)255 : (byte)24);
