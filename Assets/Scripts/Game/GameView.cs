@@ -228,7 +228,7 @@ namespace Carcassonne {
                     bool farmer = tile.Data.Segments[segment].Type == FeatureType.Field;
                     var sprite = FigureSprite(Game.PlayerColors[meeple.PlayerId], meeple.Type);
                     var position = (Vector2)tile.Position + tile.GetMeeplePosition(segment);
-                    SetSprite(_figureViews[figureCount++], sprite, position, farmer ? 90f : 0f, 0.30f);
+                    SetSprite(_figureViews[figureCount++], sprite, position, farmer ? 90f : 0f, 0.45f);
                 }
             }
             HideUnused(_tileViews, tileCount);
