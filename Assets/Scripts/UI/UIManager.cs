@@ -76,7 +76,7 @@ namespace Carcassonne {
             _openResultsTrack.onClick.AddListener(() => SetTrackVisible(true));
             _closeTrack.onClick.AddListener(() => SetTrackVisible(false));
             _skipMeeple.onClick.AddListener(_gameView.SkipMeeple);
-            _recallAbbot.onClick.AddListener(_gameView.RecallAbbot);
+            if (_recallAbbot != null) _recallAbbot.gameObject.SetActive(false);
             _normalMeeple.onClick.AddListener(() => _gameView.SelectFigure(MeepleType.Normal));
             _abbot.onClick.AddListener(() => _gameView.SelectFigure(MeepleType.Abbot));
             _legalMoves.onValueChanged.AddListener(_gameView.SetShowLegalMoves);
@@ -215,7 +215,6 @@ namespace Carcassonne {
             _figureActions.SetActive(_gameView.HumanPlacingFigure);
             _normalMeeple.interactable = _gameView.HasOption(MeepleType.Normal);
             _abbot.gameObject.SetActive(_gameView.HumanPlacingFigure && _gameView.HasOption(MeepleType.Abbot));
-            _recallAbbot.gameObject.SetActive(_gameView.HumanPlacingFigure && game.CanRecallAbbot);
             SetChoiceStyle(_normalMeeple, _gameView.SelectedFigure == MeepleType.Normal);
             SetChoiceStyle(_abbot, _gameView.SelectedFigure == MeepleType.Abbot);
 
