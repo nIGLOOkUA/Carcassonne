@@ -6138,7 +6138,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e556fada69f3d814caef968231f25c4d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Carcassonne.UIManager
-  _gameView: {fileID: 2031166002}
+  _gameManager: {fileID: 2031166002}
   _menu: {fileID: 1220768114}
   _hud: {fileID: 1473502588}
   _rules: {fileID: 266774772}
@@ -22604,7 +22604,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: cb38ed97744e4446bfe6352a5d1dca9f, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Carcassonne.GameView
+  m_EditorClassIdentifier: Assembly-CSharp::Carcassonne.GameManager
   _camera: {fileID: 519420031}
   _boardImage: {fileID: 2140000008}
   _tiles:

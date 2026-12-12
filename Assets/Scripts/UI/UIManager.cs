@@ -5,9 +5,9 @@ using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace Carcassonne {
-    // Перемикає панелі Canvas і передає дії з кнопок до GameView.
+    // Перемикає панелі Canvas і передає дії з кнопок до GameManager.
     public sealed class UIManager : MonoBehaviour {
-        [SerializeField] private GameView _gameView;
+        [SerializeField] private GameManager _gameManager;
         [SerializeField] private GameObject _menu;
         [SerializeField] private GameObject _hud;
         [SerializeField] private GameObject _rules;
@@ -66,8 +66,8 @@ namespace Carcassonne {
             _start.onClick.AddListener(StartGame);
             _backToMenu.onClick.AddListener(OpenMenu);
             _resultsMenu.onClick.AddListener(OpenMenu);
-            _fitBoard.onClick.AddListener(_gameView.FrameBoard);
-            _confirmTile.onClick.AddListener(_gameView.ConfirmTile);
+            _fitBoard.onClick.AddListener(_gameManager.FrameBoard);
+            _confirmTile.onClick.AddListener(_gameManager.ConfirmTile);
             _openRules.onClick.AddListener(() => SetRulesVisible(true));
             _closeRules.onClick.AddListener(() => SetRulesVisible(false));
             _previousRule.onClick.AddListener(() => ShowRulesPage(_rulesPageIndex - 1));
@@ -75,20 +75,20 @@ namespace Carcassonne {
             _openTrack.onClick.AddListener(() => SetTrackVisible(true));
             _openResultsTrack.onClick.AddListener(() => SetTrackVisible(true));
             _closeTrack.onClick.AddListener(() => SetTrackVisible(false));
-            _skipMeeple.onClick.AddListener(_gameView.SkipMeeple);
+            _skipMeeple.onClick.AddListener(_gameManager.SkipMeeple);
             if (_recallAbbot != null) _recallAbbot.gameObject.SetActive(false);
-            _normalMeeple.onClick.AddListener(() => _gameView.SelectFigure(MeepleType.Normal));
-            _abbot.onClick.AddListener(() => _gameView.SelectFigure(MeepleType.Abbot));
-            _legalMoves.onValueChanged.AddListener(_gameView.SetShowLegalMoves);
-            _tilePreview.Bind(_gameView);
+            _normalMeeple.onClick.AddListener(() => _gameManager.SelectFigure(MeepleType.Normal));
+            _abbot.onClick.AddListener(() => _gameManager.SelectFigure(MeepleType.Abbot));
+            _legalMoves.onValueChanged.AddListener(_gameManager.SetShowLegalMoves);
+            _tilePreview.Bind(_gameManager);
         }
 
         private void OnEnable() {
-            _gameView.Changed += Refresh;
+            _gameManager.Changed += Refresh;
         }
 
         private void OnDisable() {
-            _gameView.Changed -= Refresh;
+            _gameManager.Changed -= Refresh;
         }
 
         private void Start() {
@@ -112,14 +112,14 @@ namespace Carcassonne {
         private void StartGame() {
             _track.SetActive(false);
             _rules.SetActive(false);
-            _gameView.StartGame(_expansions, _botCount, _humanColor);
+            _gameManager.StartGame(_expansions, _botCount, _humanColor);
             Focus(_fitBoard);
         }
 
         private void OpenMenu() {
             _track.SetActive(false);
             _rules.SetActive(false);
-            _gameView.OpenSetup();
+            _gameManager.OpenSetup();
             Focus(_start);
         }
 
@@ -149,8 +149,8 @@ namespace Carcassonne {
 
         private void SetTrackVisible(bool visible) {
             _track.SetActive(visible);
-            _gameView.SetInputBlocked(visible);
-            if (visible) _scoreboard.RenderTrack(_gameView);
+            _gameManager.SetInputBlocked(visible);
+            if (visible) _scoreboard.RenderTrack(_gameManager);
             RefreshInteractivity();
             if (visible) Focus(_closeTrack);
             else Focus(_results.activeSelf ? _openResultsTrack : _openTrack);
@@ -193,7 +193,7 @@ namespace Carcassonne {
 
         // Панелі оновлюються після зміни ходу, рахунку чи вибраної дії.
         private void Refresh() {
-            var game = _gameView.Game;
+            var game = _gameManager.Game;
             bool resultsWereVisible = _results.activeSelf;
             _menu.SetActive(game == null);
             _hud.SetActive(game != null);
@@ -207,21 +207,21 @@ namespace Carcassonne {
             _mode.text = game.ExpansionsEnabled ? "Гра з доповненнями" : "Базова гра";
             _activePlayer.text = game.ResultsReady ? "Партію завершено" :
                 game.IsBotTurn ? $"Хід бота {game.CurrentPlayerId}" : "Ваш хід";
-            _activeMeeple.sprite = _gameView.FigureSprite(game.PlayerColors[game.CurrentPlayerId]);
+            _activeMeeple.sprite = _gameManager.FigureSprite(game.PlayerColors[game.CurrentPlayerId]);
             _activeMeeple.enabled = !game.ResultsReady;
-            _legalMoves.SetIsOnWithoutNotify(_gameView.ShowLegalMoves);
-            _confirmTile.gameObject.SetActive(_gameView.HumanPlacingTile);
-            _confirmTile.interactable = _gameView.CanConfirmTile;
-            _figureActions.SetActive(_gameView.HumanPlacingFigure);
-            _normalMeeple.interactable = _gameView.HasOption(MeepleType.Normal);
-            _abbot.gameObject.SetActive(_gameView.HumanPlacingFigure && _gameView.HasOption(MeepleType.Abbot));
-            SetChoiceStyle(_normalMeeple, _gameView.SelectedFigure == MeepleType.Normal);
-            SetChoiceStyle(_abbot, _gameView.SelectedFigure == MeepleType.Abbot);
+            _legalMoves.SetIsOnWithoutNotify(_gameManager.ShowLegalMoves);
+            _confirmTile.gameObject.SetActive(_gameManager.HumanPlacingTile);
+            _confirmTile.interactable = _gameManager.CanConfirmTile;
+            _figureActions.SetActive(_gameManager.HumanPlacingFigure);
+            _normalMeeple.interactable = _gameManager.HasOption(MeepleType.Normal);
+            _abbot.gameObject.SetActive(_gameManager.HumanPlacingFigure && _gameManager.HasOption(MeepleType.Abbot));
+            SetChoiceStyle(_normalMeeple, _gameManager.SelectedFigure == MeepleType.Normal);
+            SetChoiceStyle(_abbot, _gameManager.SelectedFigure == MeepleType.Abbot);
 
-            _tilePreview.Render(game, _gameView.HumanPlacingTile);
-            _scoreboard.Render(_gameView);
+            _tilePreview.Render(game, _gameManager.HumanPlacingTile);
+            _scoreboard.Render(_gameManager);
             if (game.ResultsReady) {
-                _scoreboard.RenderResults(_gameView);
+                _scoreboard.RenderResults(_gameManager);
                 if (!resultsWereVisible) Focus(_resultsMenu);
             }
         }

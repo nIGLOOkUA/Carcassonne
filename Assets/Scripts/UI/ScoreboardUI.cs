@@ -62,7 +62,7 @@ namespace Carcassonne {
             new(474, 229), new(519, 230), new(560, 227), new(612, 244), new(607, 283)
         };
 
-        public void Render(GameView view) {
+        public void Render(GameManager view) {
             var game = view.Game;
             for (int id = 0; id < _players.Length; id++) {
                 var row = _players[id];
@@ -80,7 +80,7 @@ namespace Carcassonne {
         }
 
         // Кожен стовпець містить очки за відповідний тип об’єктів за всю партію.
-        public void RenderResults(GameView view) {
+        public void RenderResults(GameManager view) {
             var game = view.Game;
             int highest = 0;
             for (int id = 0; id < game.PlayerColors.Count; id++) highest = Mathf.Max(highest, game.GetScore(id));
@@ -110,7 +110,7 @@ namespace Carcassonne {
         }
 
         // Ставимо фігурку на поділку; під планшетом показуємо лише імена.
-        public void RenderTrack(GameView view) {
+        public void RenderTrack(GameManager view) {
             var game = view.Game;
             for (int id = 0; id < _trackRows.Length; id++) {
                 var row = _trackRows[id];
@@ -129,7 +129,7 @@ namespace Carcassonne {
                 var center = _scorePositions[slot];
                 var anchor = new Vector2((center.x - 5 + overlap * 8) / TrackWidth, 1f - center.y / TrackHeight);
                 // Пропорційні прив’язки масштабують фігурку разом із планшетом.
-                float radius = TrackCellWidth * GameView.MeepleSizeInTiles / 2f;
+                float radius = TrackCellWidth * GameManager.MeepleSizeInTiles / 2f;
                 var halfSize = new Vector2(radius / TrackWidth, radius / TrackHeight);
                 row.Token.rectTransform.anchorMin = anchor - halfSize;
                 row.Token.rectTransform.anchorMax = anchor + halfSize;

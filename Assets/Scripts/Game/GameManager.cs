@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 namespace Carcassonne {
     // Показує поле та передає ігрові дії до машини станів.
-    public sealed class GameView : MonoBehaviour {
+    public sealed class GameManager : MonoBehaviour {
         // Найбільший вимір фігурки як частка сторони плитки.
         public const float MeepleSizeInTiles = 0.45f;
 

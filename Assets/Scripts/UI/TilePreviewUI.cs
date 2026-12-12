@@ -8,9 +8,9 @@ namespace Carcassonne {
         [SerializeField] private Button _rotateCounterclockwise;
         [SerializeField] private Button _rotateClockwise;
 
-        public void Bind(GameView gameView) {
-            _rotateCounterclockwise.onClick.AddListener(() => gameView.Rotate(-1));
-            _rotateClockwise.onClick.AddListener(() => gameView.Rotate(1));
+        public void Bind(GameManager gameManager) {
+            _rotateCounterclockwise.onClick.AddListener(() => gameManager.Rotate(-1));
+            _rotateClockwise.onClick.AddListener(() => gameManager.Rotate(1));
         }
 
         public void Render(GameStateMachine game, bool canRotate) {
