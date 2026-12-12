@@ -9,7 +9,7 @@ namespace Carcassonne.Editor {
     // Відтворює асети з каталогу проєкту й під'єднує їх до наявних спрайтів.
     public static class CarcassonneDeckGenerator {
         private const string CatalogPath = "Assets/Scripts/Editor/DeckCatalog.json";
-        private const string OutputFolder = "Assets/Data/Tiles";
+        private const string OutputFolder = "Assets/Resources/Tiles";
         private const int BaseTileCount = 72;
         private const int RiverTileCount = 12;
 
@@ -55,7 +55,7 @@ namespace Carcassonne.Editor {
 
                     string folder = entry._set == TileSet.River || entry.Name.StartsWith("starting_", StringComparison.Ordinal)
                         ? "Starting" : "Playing";
-                    string spritePath = $"Assets/Tiles/{folder}/{entry.Name}.png";
+                    string spritePath = $"Assets/Sprites/Tiles/{folder}/{entry.Name}.png";
                     var sprites = AssetDatabase.LoadAllAssetsAtPath(spritePath).OfType<Sprite>().ToArray();
                     if (sprites.Length != 1)
                         throw new InvalidOperationException($"Очікується один Sprite у файлі {spritePath}.");
@@ -84,8 +84,8 @@ namespace Carcassonne.Editor {
                 int gardens = changes.Where(change => change.Data.Segments.Any(segment => segment.Type == FeatureType.Garden))
                     .Sum(change => change.Data.Count);
 
-                if (!AssetDatabase.IsValidFolder("Assets/Data")) AssetDatabase.CreateFolder("Assets", "Data");
-                if (!AssetDatabase.IsValidFolder(OutputFolder)) AssetDatabase.CreateFolder("Assets/Data", "Tiles");
+                if (!AssetDatabase.IsValidFolder("Assets/Resources")) AssetDatabase.CreateFolder("Assets", "Resources");
+                if (!AssetDatabase.IsValidFolder(OutputFolder)) AssetDatabase.CreateFolder("Assets/Resources", "Tiles");
                 var recreated = new List<(string Path, string Guid)>();
                 foreach (var (path, guid, existing, data) in changes) {
                     if (existing == null) {

@@ -7,15 +7,15 @@ using UnityEngine;
 namespace Carcassonne.Editor {
     // Створює або оновлює описи плиток за спрайтами проєкту.
     public static class TileImporter {
-        private const string PlayingFolder = "Assets/Tiles/Playing";
-        private const string StartingFolder = "Assets/Tiles/Starting";
-        private const string OutputFolder = "Assets/Data/Tiles";
+        private const string PlayingFolder = "Assets/Sprites/Tiles/Playing";
+        private const string StartingFolder = "Assets/Sprites/Tiles/Starting";
+        private const string OutputFolder = "Assets/Resources/Tiles";
 
         [MenuItem("Carcassonne/Import Tiles")]
         public static void ImportTiles() {
-            if (!AssetDatabase.IsValidFolder("Assets/Data")) AssetDatabase.CreateFolder("Assets", "Data");
+            if (!AssetDatabase.IsValidFolder("Assets/Resources")) AssetDatabase.CreateFolder("Assets", "Resources");
 
-            if (!AssetDatabase.IsValidFolder(OutputFolder)) AssetDatabase.CreateFolder("Assets/Data", "Tiles");
+            if (!AssetDatabase.IsValidFolder(OutputFolder)) AssetDatabase.CreateFolder("Assets/Resources", "Tiles");
 
             var guids = AssetDatabase.FindAssets(string.Empty, new[] { PlayingFolder, StartingFolder });
             int imported = 0;

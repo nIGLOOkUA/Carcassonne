@@ -7,8 +7,8 @@ using UnityEngine;
 namespace Carcassonne.Editor {
     // Створює або оновлює описи фігурок за спрайтами проєкту.
     public static class MeepleImporter {
-        private const string SourceFolder = "Assets/Figures";
-        private const string OutputFolder = "Assets/Data/Meeples";
+        private const string SourceFolder = "Assets/Sprites/Figures";
+        private const string OutputFolder = "Assets/Resources/Meeples";
 
         [MenuItem("Carcassonne/Import Meeples")]
         public static void ImportMeeples() {
@@ -17,9 +17,9 @@ namespace Carcassonne.Editor {
                 return;
             }
 
-            if (!AssetDatabase.IsValidFolder("Assets/Data")) AssetDatabase.CreateFolder("Assets", "Data");
+            if (!AssetDatabase.IsValidFolder("Assets/Resources")) AssetDatabase.CreateFolder("Assets", "Resources");
 
-            if (!AssetDatabase.IsValidFolder(OutputFolder)) AssetDatabase.CreateFolder("Assets/Data", "Meeples");
+            if (!AssetDatabase.IsValidFolder(OutputFolder)) AssetDatabase.CreateFolder("Assets/Resources", "Meeples");
 
             var guids = AssetDatabase.FindAssets(string.Empty, new[] { SourceFolder });
             int imported = 0;

@@ -136,7 +136,7 @@ namespace Carcassonne {
 #if UNITY_EDITOR
         // Відкрита сцена може втратити посилання, якщо колоду видалили й згенерували знову.
         private void RestoreMissingTileReferences() {
-            const string folder = "Assets/Data/Tiles";
+            const string folder = "Assets/Resources/Tiles";
             if (_baseStarter == null)
                 _baseStarter = UnityEditor.AssetDatabase.LoadAssetAtPath<TileData>($"{folder}/starting_path_c-p-f-p.asset");
             if (_riverSource == null)
