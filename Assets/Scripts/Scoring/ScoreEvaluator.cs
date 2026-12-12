@@ -66,12 +66,13 @@ namespace Carcassonne {
 
                 var connected = _graph.CollectConnectedSegments(preview, index, out bool hasOpenConnection, preview);
                 checkedSegments.UnionWith(connected);
-                var owners = GetConnectedOwners(connected);
-                if (!hasOpenConnection && (owners.Count == 0 || owners.Contains(playerId))) return PlacementPriority.Complete;
-                if (hasOpenConnection && owners.Contains(playerId)) priority = PlacementPriority.Extend;
+                if (!GetConnectedOwners(connected).Contains(playerId)) continue;
+
+                if (!hasOpenConnection) return PlacementPriority.Complete;
+                priority = PlacementPriority.Extend;
             }
 
-            // Монастирі й сади завершуються сусідньою плиткою, навіть по діагоналі.
+            // Сусідня плитка наближає до завершення власний монастир або сад.
             foreach (var entry in _meeples) {
                 if (entry.Value.PlayerId != playerId || _scored.Contains(entry.Key)) continue;
 
@@ -83,6 +84,7 @@ namespace Carcassonne {
                 if (Math.Abs(offset.x) > 1 || Math.Abs(offset.y) > 1) continue;
 
                 if (GetSurroundedFeaturePoints(tile, finalScoring: false, preview) > 0) return PlacementPriority.Complete;
+                priority = PlacementPriority.Extend;
             }
 
             return priority;
@@ -119,52 +121,34 @@ namespace Carcassonne {
             if (!CanPlaceMeeple(segmentIndex, type)) return false;
 
             var player = _players[_activePlayerId];
-            if (type == MeepleType.Abbot) player.Abbots--;
-            else
-                player.NormalMeeples--;
-
             var node = (_turnTile, segmentIndex);
             _meeples.Add(node, new Meeple(_activePlayerId, type));
-            if (IsConnectedFeature(_turnTile.Data.Segments[segmentIndex].Type))
-                _owners.Add(node, new List<int> { _activePlayerId });
-            _figureActionTaken = true;
-            return true;
-        }
-
-        // Шукає свого абата, якого можна відкликати замість розміщення фігурки.
-        internal bool TryGetRecallableAbbot(out Vector2Int position, out int segmentIndex) {
-            position = default;
-            segmentIndex = -1;
-            if (_turnTile == null || _figureActionTaken) return false;
-
-            foreach (var entry in _meeples) {
-                if (entry.Value.PlayerId != _activePlayerId || entry.Value.Type != MeepleType.Abbot ||
-                    _graph.CountTilesAround(entry.Key.Tile) == 9) continue;
-
-                position = entry.Key.Tile.Position;
-                segmentIndex = entry.Key.SegmentIndex;
-                return true;
+            var featureType = _turnTile.Data.Segments[segmentIndex].Type;
+            if (type == MeepleType.Abbot) {
+                player.Abbots--;
+                // Абат приносить очки за оточення на момент розміщення.
+                AddPoints(player, featureType, _graph.CountTilesAround(_turnTile));
+                _scored.Add(node);
+            } else {
+                player.NormalMeeples--;
+                if (IsConnectedFeature(featureType)) _owners.Add(node, new List<int> { _activePlayerId });
             }
-
-            return false;
-        }
-
-        // Відкликання незавершеного абата замінює розміщення фігурки на цьому ході.
-        public bool TryRecallAbbot(Vector2Int position, int segmentIndex) {
-            if (!TryGetRecallableAbbot(out var abbotPosition, out int abbotSegment) ||
-                abbotPosition != position || abbotSegment != segmentIndex) return false;
-
-            _board.TryGetTile(position, out var tile);
-            int points = _graph.CountTilesAround(tile);
-            var player = _players[_activePlayerId];
-            AddPoints(player, tile.Data.Segments[segmentIndex].Type, points);
-            player.Abbots++;
-            _meeples.Remove((tile, segmentIndex));
             _figureActionTaken = true;
             return true;
         }
 
-        // Завершує хід після розміщення, відкликання або пропуску дії з фігуркою.
+        // На початку наступного ходу власника абат повертається з поля в запас.
+        internal void ReturnAbbot(int playerId) {
+            foreach (var entry in _meeples) {
+                if (entry.Value.PlayerId != playerId || entry.Value.Type != MeepleType.Abbot) continue;
+
+                _meeples.Remove(entry.Key);
+                _players[playerId].Abbots++;
+                return;
+            }
+        }
+
+        // Завершує хід після розміщення фігурки або пропуску цієї дії.
         public void ScoreCompleted() {
             if (_turnTile == null) return;
 
@@ -183,11 +167,6 @@ namespace Carcassonne {
                 var meeple = _meeples[node];
                 AddPoints(_players[meeple.PlayerId], type, points);
                 _scored.Add(node);
-                // Абат повертається після завершення свого об’єкта за правилом доповнення.
-                if (meeple.Type == MeepleType.Abbot) {
-                    _players[meeple.PlayerId].Abbots++;
-                    _meeples.Remove(node);
-                }
             }
 
             _turnTile = null;

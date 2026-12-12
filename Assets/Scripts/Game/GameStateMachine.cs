@@ -41,7 +41,6 @@ namespace Carcassonne {
         public IReadOnlyList<PlacedTile> PlacedTiles => _placedTiles;
         public IReadOnlyList<(Vector2Int pos, int rotation)> ValidPlacements => _validPlacements;
         public IReadOnlyList<(int segmentIndex, MeepleType type)> MeepleOptions => _meepleOptions;
-        public bool CanRecallAbbot => State == TurnState.PlaceMeeple && _scoring.TryGetRecallableAbbot(out _, out _);
 
         public GameStateMachine(IEnumerable<TileData> tiles, TileData baseStarter, TileData riverSource,
             TileData riverLake, bool expansionsEnabled, int botCount, PlayerColor humanColor = PlayerColor.Black,
@@ -72,8 +71,6 @@ namespace Carcassonne {
 
         public bool TryPlaceMeeple(int segmentIndex, MeepleType type) =>
             State == TurnState.PlaceMeeple && !IsBotTurn && PlaceMeeple(segmentIndex, type);
-
-        public bool TryRecallAbbot() => State == TurnState.PlaceMeeple && !IsBotTurn && RecallAbbot();
 
         public bool SkipMeeple() {
             if (State != TurnState.PlaceMeeple || IsBotTurn) return false;
@@ -184,24 +181,15 @@ namespace Carcassonne {
             return true;
         }
 
-        private bool RecallAbbot() {
-            if (!_scoring.TryGetRecallableAbbot(out var position, out int segmentIndex) ||
-                !_scoring.TryRecallAbbot(position, segmentIndex)) return false;
-
-            ChangeState(new EvaluateTurnState());
-            return true;
-        }
-
         // Викладає обрану ботом плитку через звичайні правила ходу.
         internal void PlaceBotTile() {
             var selected = _bot.ChooseTile(CurrentPlayerId, DrawnTile, _validPlacements, _scoring);
             PlaceTile(selected.pos, selected.rotation);
         }
 
-        // Без доступного розміщення бот відкликає абата або пропускає дію.
+        // Без доступного розміщення бот пропускає дію з фігуркою.
         internal void PlayBotMeeple() {
             if (_bot.ChooseMeeple(_meepleOptions) is { } selected && PlaceMeeple(selected.segmentIndex, selected.type)) return;
-            if (RecallAbbot()) return;
 
             ChangeState(new EvaluateTurnState());
         }
@@ -210,6 +198,7 @@ namespace Carcassonne {
 
         internal void NextPlayer() {
             CurrentPlayerId = (CurrentPlayerId + 1) % _playerColors.Count;
+            _scoring.ReturnAbbot(CurrentPlayerId);
             TurnTile = null;
             DrawnTile = null;
             _meepleOptions.Clear();

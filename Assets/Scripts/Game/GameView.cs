@@ -175,10 +175,6 @@ namespace Carcassonne {
             if (!_inputBlocked && Game?.SkipMeeple() == true) AfterAction();
         }
 
-        public void RecallAbbot() {
-            if (!_inputBlocked && Game?.TryRecallAbbot() == true) AfterAction();
-        }
-
         public void SelectFigure(MeepleType type) {
             if (!HumanPlacingFigure || !HasOption(type)) return;
             SelectedFigure = type;
@@ -243,7 +239,7 @@ namespace Carcassonne {
             return null;
         }
 
-        // Синхронізує викладені плитки та повернені після підрахунку фігурки.
+        // Синхронізує плитки й фігурки з поточним станом поля.
         private void RefreshBoard() {
             int tileCount = Game.PlacedTiles.Count;
             int figureCount = 0;

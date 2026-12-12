@@ -65,7 +65,7 @@ namespace Carcassonne {
         }
     }
 
-    // Чекає на фігурку, відкликання або пропуск, а за бота обирає автоматично.
+    // Чекає на фігурку або пропуск, а за бота обирає автоматично.
     internal sealed class PlaceMeepleState : IGameState {
         public TurnState Phase => TurnState.PlaceMeeple;
 
