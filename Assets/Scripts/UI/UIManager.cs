@@ -1,4 +1,5 @@
 using System;
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -18,7 +19,6 @@ namespace Carcassonne {
         [SerializeField] private Button[] _bots;
         [SerializeField] private Button[] _colors;
         [SerializeField] private Button _start;
-        [SerializeField] private Button _restart;
         [SerializeField] private Button _fitBoard;
         [SerializeField] private Button _openRules;
         [SerializeField] private Button _closeRules;
@@ -27,14 +27,14 @@ namespace Carcassonne {
         [SerializeField] private Sprite[] _rulesPages;
         [SerializeField] private Button _previousRule;
         [SerializeField] private Button _nextRule;
-        [SerializeField] private Text _rulesPageNumber;
+        [SerializeField] private TMP_Text _rulesPageNumber;
         [SerializeField] private Button _openTrack;
         [SerializeField] private Button _openResultsTrack;
         [SerializeField] private Button _closeTrack;
         [SerializeField] private Button _backToMenu;
         [SerializeField] private Button _resultsMenu;
-        [SerializeField] private Text _mode;
-        [SerializeField] private Text _activePlayer;
+        [SerializeField] private TMP_Text _mode;
+        [SerializeField] private TMP_Text _activePlayer;
         [SerializeField] private Image _activeMeeple;
         [SerializeField] private Toggle _legalMoves;
         [SerializeField] private Button _confirmTile;
@@ -66,7 +66,6 @@ namespace Carcassonne {
             BindChoices(_colors, index => _humanColor = (PlayerColor)index);
 
             _start.onClick.AddListener(StartGame);
-            _restart.onClick.AddListener(StartGame);
             _backToMenu.onClick.AddListener(OpenMenu);
             _resultsMenu.onClick.AddListener(OpenMenu);
             _fitBoard.onClick.AddListener(_gameView.FrameBoard);
@@ -189,9 +188,8 @@ namespace Carcassonne {
             button.image.color = selected ? _selected : unselected;
             button.transform.localScale = selected ? Vector3.one * 1.04f : Vector3.one;
 
-            var label = button.GetComponentInChildren<Text>(includeInactive: true);
+            var label = button.GetComponentInChildren<TMP_Text>(includeInactive: true);
             label.color = selected ? _selectedInk : unselectedInk;
-            label.fontStyle = selected ? FontStyle.Bold : FontStyle.Normal;
             button.GetComponent<Outline>().effectDistance = Vector2.one * (selected ? 3f : 1.5f);
         }
 
@@ -228,7 +226,7 @@ namespace Carcassonne {
             _scoreboard.Render(_gameView);
             if (game.ResultsReady) {
                 _scoreboard.RenderResults(_gameView);
-                if (!resultsWereVisible) Focus(_restart);
+                if (!resultsWereVisible) Focus(_resultsMenu);
             }
         }
     }

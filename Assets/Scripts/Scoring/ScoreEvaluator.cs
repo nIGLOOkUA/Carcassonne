@@ -23,6 +23,8 @@ namespace Carcassonne {
         private readonly FeatureGraphManager _graph;
         private readonly Dictionary<int, PlayerState> _players = new();
         private readonly Dictionary<(PlacedTile Tile, int SegmentIndex), Meeple> _meeples = new();
+        private readonly Dictionary<(PlacedTile Tile, int SegmentIndex), List<int>> _owners = new();
+        private readonly HashSet<(PlacedTile Tile, int SegmentIndex)> _scored = new();
         private PlacedTile _turnTile;
         private int _activePlayerId;
         private bool _figureActionTaken;
@@ -64,16 +66,14 @@ namespace Carcassonne {
 
                 var connected = _graph.CollectConnectedSegments(preview, index, out bool hasOpenConnection, preview);
                 checkedSegments.UnionWith(connected);
-                var counts = CountMeeples(connected, out int majority);
-                if (!counts.TryGetValue(playerId, out int owned)) continue;
-
-                if (hasOpenConnection) priority = PlacementPriority.Extend;
-                else if (owned == majority) return PlacementPriority.Complete;
+                var owners = GetConnectedOwners(connected);
+                if (!hasOpenConnection && (owners.Count == 0 || owners.Contains(playerId))) return PlacementPriority.Complete;
+                if (hasOpenConnection && owners.Contains(playerId)) priority = PlacementPriority.Extend;
             }
 
             // Монастирі й сади завершуються сусідньою плиткою, навіть по діагоналі.
             foreach (var entry in _meeples) {
-                if (entry.Value.PlayerId != playerId) continue;
+                if (entry.Value.PlayerId != playerId || _scored.Contains(entry.Key)) continue;
 
                 var (tile, index) = entry.Key;
                 var type = tile.Data.Segments[index].Type;
@@ -106,10 +106,7 @@ namespace Carcassonne {
             var segment = _turnTile.Data.Segments[segmentIndex];
             if (!CanOccupy(segment, type) || GetAvailableMeeples(_activePlayerId, type) == 0) return false;
 
-            // У місті або на дорозі можуть стояти підданці на різних плитках.
-            if (segment.Type is FeatureType.City or FeatureType.Path)
-                return !_meeples.ContainsKey((_turnTile, segmentIndex));
-
+            // Обхід у ширину перевіряє фігурки на всіх зв’язаних плитках.
             var connected = _graph.CollectConnectedSegments(_turnTile, segmentIndex, out _);
             foreach (var node in connected) {
                 if (_meeples.ContainsKey(node)) return false;
@@ -126,7 +123,10 @@ namespace Carcassonne {
             else
                 player.NormalMeeples--;
 
-            _meeples.Add((_turnTile, segmentIndex), new Meeple(_activePlayerId, type));
+            var node = (_turnTile, segmentIndex);
+            _meeples.Add(node, new Meeple(_activePlayerId, type));
+            if (IsConnectedFeature(_turnTile.Data.Segments[segmentIndex].Type))
+                _owners.Add(node, new List<int> { _activePlayerId });
             _figureActionTaken = true;
             return true;
         }
@@ -168,7 +168,28 @@ namespace Carcassonne {
         public void ScoreCompleted() {
             if (_turnTile == null) return;
 
-            ScoreOccupiedFeatures(finalScoring: false);
+            ScoreConnectedFeaturesOnTurn();
+
+            // Завершений монастир або сад може стояти на сусідній плитці.
+            var occupied = new List<(PlacedTile Tile, int SegmentIndex)>(_meeples.Keys);
+            foreach (var node in occupied) {
+                if (_scored.Contains(node)) continue;
+                var type = node.Tile.Data.Segments[node.SegmentIndex].Type;
+                if (type != FeatureType.Cloister && type != FeatureType.Garden) continue;
+
+                int points = GetSurroundedFeaturePoints(node.Tile, finalScoring: false);
+                if (points < 0) continue;
+
+                var meeple = _meeples[node];
+                AddPoints(_players[meeple.PlayerId], type, points);
+                _scored.Add(node);
+                // Абат повертається після завершення свого об’єкта за правилом доповнення.
+                if (meeple.Type == MeepleType.Abbot) {
+                    _players[meeple.PlayerId].Abbots++;
+                    _meeples.Remove(node);
+                }
+            }
+
             _turnTile = null;
         }
 
@@ -177,7 +198,21 @@ namespace Carcassonne {
             if (_finalScoringDone) return;
 
             ScoreCompleted();
-            ScoreOccupiedFeatures(finalScoring: true);
+            foreach (var entry in _meeples) {
+                var node = entry.Key;
+                if (_scored.Contains(node)) continue;
+
+                var type = node.Tile.Data.Segments[node.SegmentIndex].Type;
+                var connected = _graph.CollectConnectedSegments(node.Tile, node.SegmentIndex, out bool hasOpenConnection);
+                int points = GetFeaturePoints(node.Tile, type, connected, hasOpenConnection, finalScoring: true);
+                if (IsConnectedFeature(type)) {
+                    if (_owners.TryGetValue(node, out var owners)) AwardPoints(owners, type, points);
+                } else {
+                    AddPoints(_players[entry.Value.PlayerId], type, points);
+                }
+                _scored.UnionWith(connected);
+            }
+
             _finalScoringDone = true;
         }
 
@@ -188,19 +223,30 @@ namespace Carcassonne {
             _ => false
         };
 
-        // Досить почати з фігурок на полі, бо об’єкти без фігурок не приносять очок.
-        private void ScoreOccupiedFeatures(bool finalScoring) {
-            var occupied = new List<(PlacedTile Tile, int SegmentIndex)>(_meeples.Keys);
-            var checkedSegments = new HashSet<(PlacedTile Tile, int SegmentIndex)>();
-            foreach (var node in occupied) {
-                var type = node.Tile.Data.Segments[node.SegmentIndex].Type;
-                if (checkedSegments.Contains(node) || (type == FeatureType.Field && !finalScoring)) continue;
+        private static bool IsConnectedFeature(FeatureType type) =>
+            type is FeatureType.Path or FeatureType.City or FeatureType.Field;
 
-                var connected = _graph.CollectConnectedSegments(node.Tile, node.SegmentIndex, out bool hasOpenConnection);
-                checkedSegments.UnionWith(connected);
+        // Нові з’єднання та завершення доріг і міст проходять через плитку поточного ходу.
+        private void ScoreConnectedFeaturesOnTurn() {
+            var checkedIndexes = new HashSet<int>();
+            for (int index = 0; index < _turnTile.Data.Segments.Count; index++) {
+                var type = _turnTile.Data.Segments[index].Type;
+                if (!IsConnectedFeature(type) || checkedIndexes.Contains(index)) continue;
 
-                int points = GetFeaturePoints(node.Tile, type, connected, hasOpenConnection, finalScoring);
-                if (points >= 0) AwardPointsAndReturnMeeples(connected, type, points);
+                var connected = _graph.CollectConnectedSegments(_turnTile, index, out bool hasOpenConnection);
+                var owners = GetConnectedOwners(connected);
+                foreach (var node in connected) {
+                    if (node.Tile == _turnTile) checkedIndexes.Add(node.SegmentIndex);
+                    if (owners.Count > 0) _owners[node] = owners;
+                }
+
+                if (type == FeatureType.Field || hasOpenConnection || _scored.Contains((_turnTile, index))) continue;
+
+                int points = GetFeaturePoints(_turnTile, type, connected, hasOpenConnection, finalScoring: false);
+                if (owners.Count == 0) AddPoints(_players[_activePlayerId], type, points);
+                else AwardPoints(owners, type, points);
+
+                _scored.UnionWith(connected);
             }
         }
 
@@ -251,36 +297,36 @@ namespace Carcassonne {
             return completedCities;
         }
 
-        // Однаковий підрахунок більшості для прогнозу ходу та нарахування очок.
-        private Dictionary<int, int> CountMeeples(HashSet<(PlacedTile Tile, int SegmentIndex)> connected, out int majority) {
-            var counts = new Dictionary<int, int>();
-            majority = 0;
+        // Під час злиття рахуємо різні плитки, які належали кожному гравцеві до з’єднання.
+        private List<int> GetConnectedOwners(HashSet<(PlacedTile Tile, int SegmentIndex)> connected) {
+            var tilesByPlayer = new Dictionary<int, HashSet<PlacedTile>>();
             foreach (var node in connected) {
-                if (!_meeples.TryGetValue(node, out var meeple)) continue;
+                if (!_owners.TryGetValue(node, out var owners)) continue;
 
-                counts.TryGetValue(meeple.PlayerId, out int count);
-                counts[meeple.PlayerId] = count + 1;
-                majority = Math.Max(majority, count + 1);
+                foreach (int owner in owners) {
+                    if (!tilesByPlayer.TryGetValue(owner, out var tiles)) {
+                        tiles = new HashSet<PlacedTile>();
+                        tilesByPlayer.Add(owner, tiles);
+                    }
+                    tiles.Add(node.Tile);
+                }
             }
 
-            return counts;
+            var leaders = new List<int>();
+            int mostTiles = 0;
+            foreach (var entry in tilesByPlayer) {
+                int count = entry.Value.Count;
+                if (count < mostTiles) continue;
+                if (count > mostTiles) leaders.Clear();
+                leaders.Add(entry.Key);
+                mostTiles = count;
+            }
+            return leaders;
         }
 
-        // Кожен лідер отримує повну суму. Фігурки повертаються до запасу всіх власників.
-        private void AwardPointsAndReturnMeeples(HashSet<(PlacedTile Tile, int SegmentIndex)> connected, FeatureType type, int points) {
-            var counts = CountMeeples(connected, out int majority);
-            foreach (var entry in counts) {
-                if (entry.Value == majority) AddPoints(_players[entry.Key], type, points);
-            }
-
-            foreach (var node in connected) {
-                if (!_meeples.Remove(node, out var meeple)) continue;
-
-                var player = _players[meeple.PlayerId];
-                if (meeple.Type == MeepleType.Abbot) player.Abbots++;
-                else
-                    player.NormalMeeples++;
-            }
+        // Кожен співвласник отримує повну суму очок за об’єкт.
+        private void AwardPoints(List<int> owners, FeatureType type, int points) {
+            foreach (int owner in owners) AddPoints(_players[owner], type, points);
         }
 
         // Загальний рахунок і розбивку оновлюємо разом у місці нарахування.
