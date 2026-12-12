@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -10,24 +11,23 @@ namespace Carcassonne {
         private sealed class PlayerRow {
             [SerializeField] public GameObject Root;
             [SerializeField] public Image Meeple;
-            [SerializeField] public Text Name;
-            [SerializeField] public Text Reserve;
-            [SerializeField] public Text Total;
+            [SerializeField] public TMP_Text Name;
+            [SerializeField] public TMP_Text Reserve;
+            [SerializeField] public TMP_Text Total;
         }
 
         [Serializable]
         private sealed class ResultRow {
             [SerializeField] public GameObject Root;
-            [SerializeField] public Image Background;
             [SerializeField] public Image Meeple;
-            [SerializeField] public Text Name;
-            [SerializeField] public Text Roads;
-            [SerializeField] public Text Cities;
-            [SerializeField] public Text Cloisters;
-            [SerializeField] public Text Farms;
-            [SerializeField] public Text DuringPlay;
-            [SerializeField] public Text FinalScoring;
-            [SerializeField] public Text Total;
+            [SerializeField] public TMP_Text Name;
+            [SerializeField] public TMP_Text Roads;
+            [SerializeField] public TMP_Text Cities;
+            [SerializeField] public TMP_Text Cloisters;
+            [SerializeField] public TMP_Text Farms;
+            [SerializeField] public TMP_Text DuringPlay;
+            [SerializeField] public TMP_Text FinalScoring;
+            [SerializeField] public TMP_Text Total;
         }
 
         [Serializable]
@@ -35,15 +35,13 @@ namespace Carcassonne {
             [SerializeField] public GameObject Root;
             [SerializeField] public Image Token;
             [SerializeField] public Image Meeple;
-            [SerializeField] public Text Label;
+            [SerializeField] public TMP_Text Label;
         }
 
         [SerializeField] private PlayerRow[] _players;
         [SerializeField] private ResultRow[] _results;
         [SerializeField] private TrackRow[] _trackRows;
-        [SerializeField] private Text _winner;
-        private static readonly Color _active = new Color32(109, 71, 40, 255);
-        private static readonly Color _inactive = new Color32(59, 38, 24, 255);
+        [SerializeField] private TMP_Text _winner;
         private static readonly Color _gold = new Color32(242, 193, 78, 255);
         private static readonly Color _cream = new Color32(245, 239, 230, 255);
         private const float TrackWidth = 650f;
@@ -95,10 +93,8 @@ namespace Carcassonne {
                 if (!visible) continue;
 
                 int total = game.GetScore(id);
-                bool isWinner = total == highest;
-                if (isWinner) winners.Add(PlayerName(id));
+                if (total == highest) winners.Add(PlayerName(id));
 
-                row.Background.color = isWinner ? _active : _inactive;
                 row.Meeple.sprite = view.FigureSprite(game.PlayerColors[id]);
                 row.Name.text = PlayerName(id);
                 row.Roads.text = game.GetFeatureScore(id, FeatureType.Path).ToString();

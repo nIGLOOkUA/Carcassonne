@@ -75,7 +75,7 @@ namespace Carcassonne {
         }
     }
 
-    // Нараховує очки за завершені об’єкти й повертає фігурки перед зміною гравця.
+    // Нараховує очки за завершені об’єкти перед зміною гравця.
     internal sealed class EvaluateTurnState : IGameState {
         public TurnState Phase => TurnState.ScoreCompleted;
 
