@@ -120,6 +120,9 @@ namespace Carcassonne {
 
         // Починає партію з параметрами, вибраними в головному меню.
         public void StartGame(bool expansions, int botCount, PlayerColor humanColor) {
+#if UNITY_EDITOR
+            RestoreMissingTileReferences();
+#endif
             _inputBlocked = false;
             _fit = true;
             Game = new GameStateMachine(_tiles, _baseStarter, _riverSource, _riverLake,
@@ -129,6 +132,29 @@ namespace Carcassonne {
             Canvas.ForceUpdateCanvases();
             UpdateViewport();
         }
+
+#if UNITY_EDITOR
+        // Відкрита сцена може втратити посилання, якщо колоду видалили й згенерували знову.
+        private void RestoreMissingTileReferences() {
+            const string folder = "Assets/Data/Tiles";
+            if (_baseStarter == null)
+                _baseStarter = UnityEditor.AssetDatabase.LoadAssetAtPath<TileData>($"{folder}/starting_path_c-p-f-p.asset");
+            if (_riverSource == null)
+                _riverSource = UnityEditor.AssetDatabase.LoadAssetAtPath<TileData>($"{folder}/starting_river_p-p-r-f.asset");
+            if (_riverLake == null)
+                _riverLake = UnityEditor.AssetDatabase.LoadAssetAtPath<TileData>($"{folder}/ending_river_cloister_r-f-f-f.asset");
+
+            if (_tiles.Length > 0 && !Array.Exists(_tiles, tile => tile == null)) return;
+
+            var tiles = new List<TileData>();
+            foreach (string guid in UnityEditor.AssetDatabase.FindAssets("t:TileData", new[] { folder })) {
+                string path = UnityEditor.AssetDatabase.GUIDToAssetPath(guid);
+                var tile = UnityEditor.AssetDatabase.LoadAssetAtPath<TileData>(path);
+                if (tile != null && tile != _baseStarter && tile != _riverSource && tile != _riverLake) tiles.Add(tile);
+            }
+            _tiles = tiles.ToArray();
+        }
+#endif
 
         public void OpenSetup() {
             Game = null;

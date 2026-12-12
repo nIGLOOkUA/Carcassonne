@@ -33,4 +33,4 @@ MonoBehaviour:
     - _side: 3
       _zone: 0
     _hasFarm: 0
-    _adjacentCitySegments: []
+    _adjacentCitySegments: 

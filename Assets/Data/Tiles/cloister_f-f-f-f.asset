@@ -25,7 +25,7 @@ MonoBehaviour:
     _meeplePosition: {x: 0.02, y: -0.05}
     _connections: []
     _hasFarm: 0
-    _adjacentCitySegments: []
+    _adjacentCitySegments: 
   - _type: 2
     _shields: 0
     _meeplePosition: {x: 0.32, y: 0.27}
@@ -39,4 +39,4 @@ MonoBehaviour:
     - _side: 3
       _zone: 0
     _hasFarm: 0
-    _adjacentCitySegments: []
+    _adjacentCitySegments: 

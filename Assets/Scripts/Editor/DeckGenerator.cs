@@ -8,7 +8,7 @@ using UnityEngine;
 namespace Carcassonne.Editor {
     // Відтворює асети з каталогу проєкту й під'єднує їх до наявних спрайтів.
     public static class CarcassonneDeckGenerator {
-        private const string CatalogPath = "Assets/Scripts/Editor/CarcassonneDeckCatalog.json";
+        private const string CatalogPath = "Assets/Scripts/Editor/DeckCatalog.json";
         private const string OutputFolder = "Assets/Data/Tiles";
         private const int BaseTileCount = 72;
         private const int RiverTileCount = 12;
@@ -101,7 +101,7 @@ namespace Carcassonne.Editor {
 
                 AssetDatabase.SaveAssets();
                 RestoreGuids(recreated);
-                Debug.Log($"Колода готова: {baseCount} базових плиток і {riverCount} плиток річки. Із них {gardens} із садами.");
+                Debug.Log($"Колода готова: {baseCount} базових плиток і {riverCount} плиток річки.");
             } finally {
                 foreach (var (_, _, _, data) in changes) {
                     if (data != null && !EditorUtility.IsPersistent(data)) UnityEngine.Object.DestroyImmediate(data);
