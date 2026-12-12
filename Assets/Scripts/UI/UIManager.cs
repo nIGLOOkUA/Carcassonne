@@ -45,10 +45,8 @@ namespace Carcassonne {
         [SerializeField] private Button _recallAbbot;
 
         private static readonly Color _selected = new Color32(224, 161, 38, 255);
-        private static readonly Color _menuUnselected = new Color32(179, 151, 117, 255);
-        private static readonly Color _unselected = new Color32(59, 38, 24, 255);
-        private static readonly Color _selectedInk = new Color32(36, 22, 11, 255);
-        private static readonly Color _cream = new Color32(245, 239, 230, 255);
+        private static readonly Color _unselected = new Color32(179, 151, 117, 255);
+        private static readonly Color _choiceInk = new Color32(36, 22, 11, 255);
         private int _botCount = 1;
         private int _rulesPageIndex;
         private PlayerColor _humanColor = PlayerColor.Black;
@@ -180,16 +178,16 @@ namespace Carcassonne {
 
         private static void MarkChoice(Button[] choices, int selected) {
             for (int i = 0; i < choices.Length; i++)
-                SetChoiceStyle(choices[i], i == selected, _menuUnselected, _selectedInk);
+                SetChoiceStyle(choices[i], i == selected);
         }
 
         // Вибір у групі залишається помітним після переходу фокуса на іншу кнопку.
-        private static void SetChoiceStyle(Button button, bool selected, Color unselected, Color unselectedInk) {
-            button.image.color = selected ? _selected : unselected;
+        private static void SetChoiceStyle(Button button, bool selected) {
+            button.image.color = selected ? _selected : _unselected;
             button.transform.localScale = selected ? Vector3.one * 1.04f : Vector3.one;
 
             var label = button.GetComponentInChildren<TMP_Text>(includeInactive: true);
-            label.color = selected ? _selectedInk : unselectedInk;
+            label.color = _choiceInk;
             button.GetComponent<Outline>().effectDistance = Vector2.one * (selected ? 3f : 1.5f);
         }
 
@@ -216,11 +214,10 @@ namespace Carcassonne {
             _confirmTile.interactable = _gameView.CanConfirmTile;
             _figureActions.SetActive(_gameView.HumanPlacingFigure);
             _normalMeeple.interactable = _gameView.HasOption(MeepleType.Normal);
-            _abbot.gameObject.SetActive(game.ExpansionsEnabled);
-            _abbot.interactable = _gameView.HasOption(MeepleType.Abbot);
+            _abbot.gameObject.SetActive(_gameView.HumanPlacingFigure && _gameView.HasOption(MeepleType.Abbot));
             _recallAbbot.gameObject.SetActive(_gameView.HumanPlacingFigure && game.CanRecallAbbot);
-            SetChoiceStyle(_normalMeeple, _gameView.SelectedFigure == MeepleType.Normal, _unselected, _cream);
-            SetChoiceStyle(_abbot, _gameView.SelectedFigure == MeepleType.Abbot, _unselected, _cream);
+            SetChoiceStyle(_normalMeeple, _gameView.SelectedFigure == MeepleType.Normal);
+            SetChoiceStyle(_abbot, _gameView.SelectedFigure == MeepleType.Abbot);
 
             _tilePreview.Render(game, _gameView.HumanPlacingTile);
             _scoreboard.Render(_gameView);
