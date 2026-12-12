@@ -13,8 +13,15 @@ namespace Carcassonne {
         public bool TryGetTile(Vector2Int pos, out PlacedTile tile) => _tiles.TryGetValue(pos, out tile);
 
         // Повертає сусіда з боку грані у світовій орієнтації плитки.
-        internal bool TryGetNeighbor(Vector2Int pos, TileSide side, out PlacedTile tile) =>
-            TryGetTile(pos + _neighborOffsets[(int)side], out tile);
+        internal bool TryGetNeighbor(Vector2Int pos, TileSide side, out PlacedTile tile, PlacedTile preview = null) {
+            var neighborPosition = pos + _neighborOffsets[(int)side];
+            if (preview != null && preview.Position == neighborPosition) {
+                tile = preview;
+                return true;
+            }
+
+            return TryGetTile(neighborPosition, out tile);
+        }
 
         // Початкова плитка або витік завжди займає клітинку (0, 0).
         public bool TryPlaceStartingTile(TileData tile, int rotation = 0) {
@@ -77,6 +84,38 @@ namespace Carcassonne {
             }
 
             return placements;
+        }
+
+        // Добудовує річку до озера під час підготовки партії.
+        internal List<PlacedTile> PlaceRiver(IReadOnlyList<TileData> river, System.Random random) {
+            var placed = new List<PlacedTile>(river.Count);
+            if (!TryCompleteRiver(river, placed, random))
+                throw new System.InvalidOperationException("Не вдалося викласти річку до озера.");
+
+            return placed;
+        }
+
+        // Пробує допустимі ходи у випадковому порядку й відступає з глухого кута.
+        private bool TryCompleteRiver(IReadOnlyList<TileData> river, List<PlacedTile> placed, System.Random random) {
+            if (placed.Count == river.Count) return true;
+
+            var tile = river[placed.Count];
+            var options = GetValidPlacements(tile);
+            while (options.Count > 0) {
+                int choice = random.Next(options.Count);
+                var (position, rotation) = options[choice];
+                options.RemoveAt(choice);
+
+                var riverTile = new PlacedTile(tile, position, rotation);
+                _tiles.Add(position, riverTile);
+                placed.Add(riverTile);
+                if (TryCompleteRiver(river, placed, random)) return true;
+
+                placed.RemoveAt(placed.Count - 1);
+                _tiles.Remove(position);
+            }
+
+            return false;
         }
 
         // Порівнює два суміжні вигини в напрямку потоку від старої плитки до нової.
