@@ -41,8 +41,7 @@ namespace Carcassonne {
                 }
             }
 
-            var starter = game.ExpansionsEnabled ? _riverSource : _baseStarter;
-            game.StartGame(starter, river, _riverLake, terrain, _humanColor, _botCount);
+            game.StartGame(_baseStarter, _riverSource, river, _riverLake, terrain, _humanColor, _botCount);
             game.ChangeState(new DrawTileState());
         }
     }

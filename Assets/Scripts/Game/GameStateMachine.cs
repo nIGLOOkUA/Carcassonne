@@ -51,7 +51,7 @@ namespace Carcassonne {
             if (!Enum.IsDefined(typeof(PlayerColor), humanColor)) throw new ArgumentOutOfRangeException(nameof(humanColor));
             if (expansionsEnabled && (riverSource == null || riverLake == null || riverSource == riverLake))
                 throw new ArgumentException("Потрібні окремі плитки витоку й озера.");
-            if (!expansionsEnabled && baseStarter == null) throw new ArgumentNullException(nameof(baseStarter));
+            if (baseStarter == null) throw new ArgumentNullException(nameof(baseStarter));
 
             ExpansionsEnabled = expansionsEnabled;
             _random = random ?? new Random();
@@ -94,9 +94,9 @@ namespace Carcassonne {
 
         internal void ChangeState(IGameState state) => _state = state;
 
-        // Під час підготовки стартова плитка або вся річка одразу з’являється на полі.
-        internal void StartGame(TileData starter, List<TileData> river, TileData lake, List<TileData> terrain,
-            PlayerColor humanColor, int botCount) {
+        // Готує початкове поле та колоду до першого ходу.
+        internal void StartGame(TileData baseStarter, TileData riverSource, List<TileData> river, TileData lake,
+            List<TileData> terrain, PlayerColor humanColor, int botCount) {
             _playerColors.Add(humanColor);
             foreach (PlayerColor color in Enum.GetValues(typeof(PlayerColor))) {
                 if (_playerColors.Count == botCount + 1) break;
@@ -107,15 +107,26 @@ namespace Carcassonne {
             for (int index = 0; index < playerIds.Length; index++) playerIds[index] = index;
             _scoring = new ScoreEvaluator(_board, playerIds, ExpansionsEnabled);
 
-            int startRotation = ExpansionsEnabled ? _random.Next(4) : 0;
-            _board.TryPlaceStartingTile(starter, startRotation);
-            _board.TryGetTile(Vector2Int.zero, out var placedStarter);
-            _placedTiles.Add(placedStarter);
+            var firstTile = ExpansionsEnabled ? riverSource : baseStarter;
+            int firstRotation = ExpansionsEnabled ? _random.Next(4) : 0;
+            _board.TryPlaceStartingTile(firstTile, firstRotation);
+            _board.TryGetTile(Vector2Int.zero, out var placedFirstTile);
+            _placedTiles.Add(placedFirstTile);
 
             if (ExpansionsEnabled) {
                 Shuffle(river);
                 river.Add(lake);
                 _placedTiles.AddRange(_board.PlaceRiver(river, _random));
+
+                // Після озера обираємо випадкову допустиму позицію й поворот стартової плитки.
+                var placements = _board.GetValidPlacements(baseStarter);
+                if (placements.Count == 0)
+                    throw new InvalidOperationException("Не вдалося розмістити стартову плитку біля річки.");
+
+                var (position, rotation) = placements[_random.Next(placements.Count)];
+                _board.TryPlaceTile(baseStarter, position, rotation);
+                _board.TryGetTile(position, out var placedStarter);
+                _placedTiles.Add(placedStarter);
             }
 
             // Усі гравці починають ходити зі звичайної колоди.
