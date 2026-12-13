@@ -7,8 +7,7 @@ using UnityEngine.UI;
 namespace Carcassonne {
     // Показує поле та передає ігрові дії до машини станів.
     public sealed class GameManager : MonoBehaviour {
-        // Найбільший вимір фігурки як частка сторони плитки.
-        public const float MeepleSizeInTiles = 0.45f;
+        public const float MeepleSizeInTiles = 0.5f;
 
         [SerializeField] private Camera _camera;
         [SerializeField] private RawImage _boardImage;
@@ -17,8 +16,7 @@ namespace Carcassonne {
         [SerializeField] private TileData _riverSource;
         [SerializeField] private TileData _riverLake;
         [SerializeField] private MeepleData[] _figures = Array.Empty<MeepleData>();
-        [SerializeField, Min(0f)] private float _botDelay = 1.5f;
-
+        [SerializeField] private float _botDelay = 1.5f;
         private static readonly Color _highlight = new Color32(255, 220, 116, 216);
         private static readonly Color _gold = new Color32(255, 202, 69, 255);
         private static readonly Color32 _markerCenter = new Color32(24, 45, 79, 255);
@@ -36,7 +34,6 @@ namespace Carcassonne {
         private bool _fit = true;
         private bool _inputBlocked;
         private Vector2Int? _selectedTilePosition;
-
         public GameStateMachine Game { get; private set; }
         public bool ShowLegalMoves { get; private set; } = true;
         public MeepleType SelectedFigure { get; private set; } = MeepleType.Normal;
@@ -74,7 +71,6 @@ namespace Carcassonne {
                 HideUnused(_markers, 0);
                 return;
             }
-
             MoveCamera();
             AdvanceGame();
             HandleBoardInput();
@@ -115,8 +111,7 @@ namespace Carcassonne {
         }
 
         // Пікселі текстури поля відлічуються від нижнього лівого кута області Canvas.
-        private Vector3 BoardWorldPoint(Vector2 pointer) =>
-            _camera.ScreenToWorldPoint(pointer - _boardViewport.position);
+        private Vector3 BoardWorldPoint(Vector2 pointer) => _camera.ScreenToWorldPoint(pointer - _boardViewport.position);
 
         // Починає партію з параметрами, вибраними в головному меню.
         public void StartGame(bool expansions, int botCount, PlayerColor humanColor) {
@@ -125,8 +120,7 @@ namespace Carcassonne {
 #endif
             _inputBlocked = false;
             _fit = true;
-            Game = new GameStateMachine(_tiles, _baseStarter, _riverSource, _riverLake,
-                expansions, botCount, humanColor);
+            Game = new GameStateMachine(_tiles, _baseStarter, _riverSource, _riverLake, expansions, botCount, humanColor);
             Game.Advance();
             AfterAction();
             Canvas.ForceUpdateCanvases();
@@ -137,15 +131,10 @@ namespace Carcassonne {
         // Відкрита сцена може втратити посилання, якщо колоду видалили й згенерували знову.
         private void RestoreMissingTileReferences() {
             const string folder = "Assets/Resources/Tiles";
-            if (_baseStarter == null)
-                _baseStarter = UnityEditor.AssetDatabase.LoadAssetAtPath<TileData>($"{folder}/starting_path_c-p-f-p.asset");
-            if (_riverSource == null)
-                _riverSource = UnityEditor.AssetDatabase.LoadAssetAtPath<TileData>($"{folder}/starting_river_p-p-r-f.asset");
-            if (_riverLake == null)
-                _riverLake = UnityEditor.AssetDatabase.LoadAssetAtPath<TileData>($"{folder}/ending_river_cloister_r-f-f-f.asset");
-
+            if (_baseStarter == null) _baseStarter = UnityEditor.AssetDatabase.LoadAssetAtPath<TileData>($"{folder}/starting_path_c-p-f-p.asset");
+            if (_riverSource == null) _riverSource = UnityEditor.AssetDatabase.LoadAssetAtPath<TileData>($"{folder}/starting_river_p-p-r-f.asset");
+            if (_riverLake == null) _riverLake = UnityEditor.AssetDatabase.LoadAssetAtPath<TileData>($"{folder}/ending_river_cloister_r-f-f-f.asset");
             if (_tiles.Length > 0 && !Array.Exists(_tiles, tile => tile == null)) return;
-
             var tiles = new List<TileData>();
             foreach (string guid in UnityEditor.AssetDatabase.FindAssets("t:TileData", new[] { folder })) {
                 string path = UnityEditor.AssetDatabase.GUIDToAssetPath(guid);
@@ -180,8 +169,7 @@ namespace Carcassonne {
         public void Rotate(int steps) {
             if (_inputBlocked || !HumanPlacingTile) return;
             Game.Rotate(steps);
-            if (_selectedTilePosition is { } position && !IsLegalTilePosition(position))
-                _selectedTilePosition = null;
+            if (_selectedTilePosition is { } position && !IsLegalTilePosition(position)) _selectedTilePosition = null;
             Changed?.Invoke();
         }
 
@@ -233,9 +221,7 @@ namespace Carcassonne {
             RefreshBoard();
             SelectedFigure = HasOption(MeepleType.Normal) ? MeepleType.Normal : MeepleType.Abbot;
             _advanceAt = Time.unscaledTime;
-            if (Game.IsBotTurn && Game.State is TurnState.PlaceTile or TurnState.PlaceMeeple or TurnState.ScoreCompleted)
-                _advanceAt += _botDelay;
-
+            if (Game.IsBotTurn && Game.State is TurnState.PlaceTile or TurnState.PlaceMeeple or TurnState.ScoreCompleted) _advanceAt += _botDelay;
             Changed?.Invoke();
         }
 
@@ -251,7 +237,6 @@ namespace Carcassonne {
         private static void SetSprite(SpriteRenderer renderer, Sprite sprite, Vector2 position, float clockwise, float size) {
             renderer.enabled = sprite != null;
             if (!renderer.enabled) return;
-
             renderer.sprite = sprite;
             float scale = size / Mathf.Max(sprite.bounds.size.x, sprite.bounds.size.y);
             renderer.transform.SetPositionAndRotation(position, Quaternion.Euler(0, 0, -clockwise));
@@ -273,7 +258,6 @@ namespace Carcassonne {
                 var tile = Game.PlacedTiles[i];
                 if (_tileViews.Count == i) _tileViews.Add(CreateSprite("Плитка", 0));
                 SetSprite(_tileViews[i], tile.Data.Sprite, tile.Position, tile.RotationDegrees, 1f);
-
                 for (int segment = 0; segment < tile.Data.Segments.Count; segment++) {
                     if (!Game.TryGetMeeple(tile.Position, segment, out var meeple)) continue;
                     if (_figureViews.Count == figureCount) _figureViews.Add(CreateSprite("Фігурка", 2));
@@ -295,7 +279,6 @@ namespace Carcassonne {
         // Обрамляє всі плитки та залишає місце для наступних ходів.
         private void FitBoard() {
             if (Game == null || Game.PlacedTiles.Count == 0) return;
-
             Vector2 min = Game.PlacedTiles[0].Position;
             Vector2 max = min;
             foreach (var tile in Game.PlacedTiles) {
@@ -319,7 +302,6 @@ namespace Carcassonne {
                     _camera.transform.position += (Vector3)(movement.normalized * Time.unscaledDeltaTime * _camera.orthographicSize);
                 }
             }
-
             var mouse = Mouse.current;
             if (mouse == null || !_boardViewport.Contains(mouse.position.ReadValue())) return;
             var delta = mouse.delta.ReadValue();
@@ -327,7 +309,6 @@ namespace Carcassonne {
                 _fit = false;
                 _camera.transform.position -= (Vector3)(delta * (2f * _camera.orthographicSize / _camera.pixelHeight));
             }
-
             float scroll = mouse.scroll.ReadValue().y;
             if (Mathf.Approximately(scroll, 0f)) return;
             _fit = false;
@@ -344,11 +325,9 @@ namespace Carcassonne {
                 PreviewTilePlacement(mouse);
                 return;
             }
-
             if (mouse == null) return;
             var pointer = mouse.position.ReadValue();
             if (!_boardViewport.Contains(pointer)) return;
-
             if (HumanPlacingFigure && mouse.leftButton.wasPressedThisFrame) {
                 int segment = HoveredSegment(pointer);
                 if (segment >= 0 && Game.TryPlaceMeeple(segment, SelectedFigure)) AfterAction();
@@ -359,12 +338,9 @@ namespace Carcassonne {
         private void PreviewTilePlacement(Mouse mouse) {
             if (mouse != null && mouse.leftButton.wasPressedThisFrame) {
                 var pointer = mouse.position.ReadValue();
-                if (_boardViewport.Contains(pointer))
-                    ToggleTileSelection(Vector2Int.RoundToInt(BoardWorldPoint(pointer)));
+                if (_boardViewport.Contains(pointer)) ToggleTileSelection(Vector2Int.RoundToInt(BoardWorldPoint(pointer)));
             }
-
-            if (_selectedTilePosition is { } position)
-                SetSprite(_ghost, Game.DrawnTile.Sprite, position, Game.Rotation * 90f, 1f);
+            if (_selectedTilePosition is { } position) SetSprite(_ghost, Game.DrawnTile.Sprite, position, Game.Rotation * 90f, 1f);
         }
 
         private void ToggleTileSelection(Vector2Int position) {
@@ -387,9 +363,7 @@ namespace Carcassonne {
             int candidate = -1;
             foreach (var (segment, type) in Game.MeepleOptions) {
                 if (type != SelectedFigure) continue;
-
-                Vector2 center = (Vector2)_camera.WorldToScreenPoint((Vector2)tile.Position + tile.GetMeeplePosition(segment))
-                    + _boardViewport.position;
+                Vector2 center = (Vector2)_camera.WorldToScreenPoint((Vector2)tile.Position + tile.GetMeeplePosition(segment)) + _boardViewport.position;
                 float distance = (pointer - center).sqrMagnitude;
                 if (distance > nearest) continue;
                 nearest = distance;
@@ -402,9 +376,7 @@ namespace Carcassonne {
         private void RefreshMarkers() {
             int used = 0;
             FeatureType? hoveredFeature = null;
-            if (Game.TurnTile != null) {
-                ShowMarker(used++, _cellMarker, Game.TurnTile.Position, _gold, 0.99f);
-            }
+            if (Game.TurnTile != null) ShowMarker(used++, _cellMarker, Game.TurnTile.Position, _gold, 0.99f);
             if (HumanPlacingTile && ShowLegalMoves) {
                 foreach (var (position, rotation) in Game.ValidPlacements) {
                     if (rotation == Game.Rotation) ShowMarker(used++, _cellMarker, position, _highlight, 0.96f);
@@ -447,8 +419,7 @@ namespace Carcassonne {
                 for (int x = 0; x < size; x++) {
                     if (circle) {
                         var offset = new Vector2(x + 0.5f, y + 0.5f) - Vector2.one * (size / 2f);
-                        if (offset.sqrMagnitude <= 225f)
-                            pixels[y * size + x] = offset.sqrMagnitude >= 121f ? (Color32)Color.white : _markerCenter;
+                        if (offset.sqrMagnitude <= 225f) pixels[y * size + x] = offset.sqrMagnitude >= 121f ? (Color32)Color.white : _markerCenter;
                     } else {
                         bool border = x == 0 || y == 0 || x == size - 1 || y == size - 1;
                         pixels[y * size + x] = new Color32(255, 255, 255, border ? (byte)255 : (byte)24);
