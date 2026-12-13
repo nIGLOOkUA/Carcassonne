@@ -1,11 +1,10 @@
 using System;
-using System.Collections.Generic;
 using UnityEngine;
 
 namespace Carcassonne {
     // Спільний опис усіх копій плитки в початковій орієнтації.
     [CreateAssetMenu(fileName = "TileData", menuName = "Carcassonne/Плитка")]
-    public sealed class TileData : ScriptableObject {
+    public class TileData : ScriptableObject {
         [SerializeField] private Sprite _sprite = null;
         [SerializeField] private TileSet _set = TileSet.Base;
         [SerializeField, Min(0)] private int _count = 0;
@@ -15,20 +14,35 @@ namespace Carcassonne {
         [SerializeField] private EdgeType _south = EdgeType.Field;
         [SerializeField] private EdgeType _west = EdgeType.Field;
 
-        [SerializeField] private FeatureSegment[] _segments = Array.Empty<FeatureSegment>();
+        [SerializeField] private FeatureSegment[] _segments = new FeatureSegment[0];
 
-        public Sprite Sprite => _sprite;
-        public TileSet Set => _set;
-        public int Count => _count;
-        public IReadOnlyList<FeatureSegment> Segments => _segments;
+        public Sprite Sprite {
+            get { return _sprite; }
+        }
+        public TileSet Set {
+            get { return _set; }
+        }
+        public int Count {
+            get { return _count; }
+        }
+        public FeatureSegment[] Segments {
+            get { return _segments; }
+        }
 
         // Повертає грань із початкового опису плитки.
-        public EdgeType GetEdge(TileSide side) => side switch {
-            TileSide.North => _north,
-            TileSide.East => _east,
-            TileSide.South => _south,
-            TileSide.West => _west,
-            _ => throw new ArgumentOutOfRangeException(nameof(side))
-        };
+        public EdgeType GetEdge(TileSide side) {
+            switch (side) {
+                case TileSide.North:
+                    return _north;
+                case TileSide.East:
+                    return _east;
+                case TileSide.South:
+                    return _south;
+                case TileSide.West:
+                    return _west;
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(side));
+            }
+        }
     }
 }

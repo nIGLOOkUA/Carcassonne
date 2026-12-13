@@ -2,23 +2,25 @@ using System.Collections.Generic;
 
 namespace Carcassonne {
     // Автомат просуває поточний стан на один крок.
-    internal interface IGameState {
+    public interface IGameState {
         TurnState Phase { get; }
         void Advance(GameStateMachine game);
     }
 
     // Розділяє звичайні плитки, проміжні плитки річки та стартові плитки.
-    internal sealed class SetupState : IGameState {
-        private readonly List<TileData> _tiles;
-        private readonly TileData _baseStarter;
-        private readonly TileData _riverSource;
-        private readonly TileData _riverLake;
-        private readonly int _botCount;
-        private readonly PlayerColor _humanColor;
+    public class SetupState : IGameState {
+        private List<TileData> _tiles;
+        private TileData _baseStarter;
+        private TileData _riverSource;
+        private TileData _riverLake;
+        private int _botCount;
+        private PlayerColor _humanColor;
 
-        public TurnState Phase => TurnState.Setup;
+        public TurnState Phase {
+            get { return TurnState.Setup; }
+        }
 
-        public SetupState(IEnumerable<TileData> tiles, TileData baseStarter, TileData riverSource, TileData riverLake,
+        public SetupState(TileData[] tiles, TileData baseStarter, TileData riverSource, TileData riverLake,
             int botCount, PlayerColor humanColor) {
             _tiles = new List<TileData>(tiles);
             _baseStarter = baseStarter;
@@ -29,10 +31,11 @@ namespace Carcassonne {
         }
 
         public void Advance(GameStateMachine game) {
-            var river = new List<TileData>();
-            var terrain = new List<TileData>();
-            foreach (var tile in _tiles) {
-                if (tile == null || tile == _baseStarter || tile == _riverSource || tile == _riverLake) continue;
+            List<TileData> river = new List<TileData>();
+            List<TileData> terrain = new List<TileData>();
+            foreach (TileData tile in _tiles) {
+                if (tile == null || tile == _baseStarter) continue;
+                if (tile == _riverSource || tile == _riverLake) continue;
 
                 if (tile.Set == TileSet.Base) {
                     for (int copy = 0; copy < tile.Count; copy++) terrain.Add(tile);
@@ -47,8 +50,10 @@ namespace Carcassonne {
     }
 
     // Бере наступну плитку або запускає фінальний підрахунок після вичерпання колоди.
-    internal sealed class DrawTileState : IGameState {
-        public TurnState Phase => TurnState.DrawTile;
+    public class DrawTileState : IGameState {
+        public TurnState Phase {
+            get { return TurnState.DrawTile; }
+        }
 
         public void Advance(GameStateMachine game) {
             if (game.DrawPlayableTile()) game.ChangeState(new PlaceTileState());
@@ -57,8 +62,10 @@ namespace Carcassonne {
     }
 
     // Чекає на клік гравця або викладає плитку бота.
-    internal sealed class PlaceTileState : IGameState {
-        public TurnState Phase => TurnState.PlaceTile;
+    public class PlaceTileState : IGameState {
+        public TurnState Phase {
+            get { return TurnState.PlaceTile; }
+        }
 
         public void Advance(GameStateMachine game) {
             if (game.IsBotTurn) game.PlaceBotTile();
@@ -66,8 +73,10 @@ namespace Carcassonne {
     }
 
     // Чекає на фігурку або пропуск, а за бота обирає автоматично.
-    internal sealed class PlaceMeepleState : IGameState {
-        public TurnState Phase => TurnState.PlaceMeeple;
+    public class PlaceMeepleState : IGameState {
+        public TurnState Phase {
+            get { return TurnState.PlaceMeeple; }
+        }
 
         public void Advance(GameStateMachine game) {
             if (game.IsBotTurn) game.PlayBotMeeple();
@@ -75,8 +84,10 @@ namespace Carcassonne {
     }
 
     // Нараховує очки за завершені об’єкти перед зміною гравця.
-    internal sealed class EvaluateTurnState : IGameState {
-        public TurnState Phase => TurnState.ScoreCompleted;
+    public class EvaluateTurnState : IGameState {
+        public TurnState Phase {
+            get { return TurnState.ScoreCompleted; }
+        }
 
         public void Advance(GameStateMachine game) {
             game.ScoreCompleted();
@@ -85,8 +96,10 @@ namespace Carcassonne {
     }
 
     // Передає хід по колу, після чого новий гравець пробує витягнути плитку.
-    internal sealed class NextTurnState : IGameState {
-        public TurnState Phase => TurnState.NextTurn;
+    public class NextTurnState : IGameState {
+        public TurnState Phase {
+            get { return TurnState.NextTurn; }
+        }
 
         public void Advance(GameStateMachine game) {
             game.NextPlayer();
@@ -95,9 +108,13 @@ namespace Carcassonne {
     }
 
     // Рахує решту об’єктів і ферми та відкриває підсумковий рахунок.
-    internal sealed class GameOverState : IGameState {
-        public TurnState Phase => TurnState.FinalScoring;
+    public class GameOverState : IGameState {
+        public TurnState Phase {
+            get { return TurnState.FinalScoring; }
+        }
 
-        public void Advance(GameStateMachine game) => game.ScoreFinal();
+        public void Advance(GameStateMachine game) {
+            game.ScoreFinal();
+        }
     }
 }

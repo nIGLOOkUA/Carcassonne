@@ -12,13 +12,19 @@ namespace Carcassonne {
 
     // Спільний опис спрайта фігурок одного типу й кольору.
     [CreateAssetMenu(fileName = "MeepleData", menuName = "Carcassonne/Фігурка")]
-    public sealed class MeepleData : ScriptableObject {
+    public class MeepleData : ScriptableObject {
         [SerializeField] private Sprite _sprite = null;
         [SerializeField] private MeepleType _type = MeepleType.Normal;
         [SerializeField] private PlayerColor _color = PlayerColor.Black;
 
-        public Sprite Sprite => _sprite;
-        public MeepleType Type => _type;
-        public PlayerColor Color => _color;
+        public Sprite Sprite {
+            get { return _sprite; }
+        }
+        public MeepleType Type {
+            get { return _type; }
+        }
+        public PlayerColor Color {
+            get { return _color; }
+        }
     }
 }

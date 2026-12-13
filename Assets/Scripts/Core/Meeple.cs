@@ -5,7 +5,7 @@ namespace Carcassonne {
     }
 
     // Фігурка на полі зберігає тип і власника.
-    public readonly struct Meeple {
+    public class Meeple {
         public int PlayerId { get; }
         public MeepleType Type { get; }
 

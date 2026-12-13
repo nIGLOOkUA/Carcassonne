@@ -6,9 +6,9 @@ using UnityEngine.UI;
 
 namespace Carcassonne {
     // Показує запаси, очки за категоріями та фігурки на доріжці 0–49.
-    public sealed class ScoreboardUI : MonoBehaviour {
+    public class ScoreboardUI : MonoBehaviour {
         [Serializable]
-        private sealed class PlayerRow {
+        private class PlayerRow {
             [SerializeField] public GameObject Root;
             [SerializeField] public Image Meeple;
             [SerializeField] public TMP_Text Name;
@@ -17,7 +17,7 @@ namespace Carcassonne {
         }
 
         [Serializable]
-        private sealed class ResultRow {
+        private class ResultRow {
             [SerializeField] public GameObject Root;
             [SerializeField] public Image Meeple;
             [SerializeField] public TMP_Text Name;
@@ -31,7 +31,7 @@ namespace Carcassonne {
         }
 
         [Serializable]
-        private sealed class TrackRow {
+        private class TrackRow {
             [SerializeField] public GameObject Root;
             [SerializeField] public Image Token;
             [SerializeField] public Image Meeple;
@@ -42,15 +42,15 @@ namespace Carcassonne {
         [SerializeField] private ResultRow[] _results;
         [SerializeField] private TrackRow[] _trackRows;
         [SerializeField] private TMP_Text _winner;
-        private static readonly Color _gold = new Color32(242, 193, 78, 255);
-        private static readonly Color _cream = new Color32(245, 239, 230, 255);
+        private static Color _gold = new Color32(242, 193, 78, 255);
+        private static Color _cream = new Color32(245, 239, 230, 255);
         private const float TrackWidth = 650f;
         private const float TrackHeight = 449f;
         private const float MaxTokenSize = 26f;
 
         // Центр і сторона квадрата для фішок на кожній поділці зображення 650 × 449.
         // Координати відлічуються від лівого верхнього кута зображення.
-        private static readonly (int X, int Y, int Size)[] _scorePositions = {
+        private static (int X, int Y, int Size)[] _scorePositions = {
             (580, 387, 62), (483, 385, 48), (423, 383, 52), (362, 384, 52), (300, 383, 48),
             (243, 385, 48), (181, 390, 48), (112, 398, 44), (52, 366, 42), (35, 302, 40),
             (41, 248, 42), (35, 188, 42), (41, 138, 40), (50, 92, 29), (85, 61, 32),
@@ -64,25 +64,26 @@ namespace Carcassonne {
         };
 
         // Схеми для 1–5 фішок. Розмір і зміщення задані в частках сторони квадрата.
-        private static readonly (float TokenSize, Vector2[] Offsets)[] _tokenLayouts = {
-            (0.8f, new[] { Vector2.zero }),
-            (0.41f, new[] { new Vector2(-0.24f, 0f), new Vector2(0.24f, 0f) }),
-            (0.36f, new[] { new Vector2(-0.24f, 0.15f), new Vector2(0.24f, 0.15f), new Vector2(0f, -0.3f) }),
-            (0.41f, new[] { new Vector2(-0.24f, -0.24f), new Vector2(0.24f, -0.24f),
+        private static (float TokenSize, Vector2[] Offsets)[] _tokenLayouts = {
+            (0.8f, new Vector2[] { Vector2.zero }),
+            (0.41f, new Vector2[] { new Vector2(-0.24f, 0f), new Vector2(0.24f, 0f) }),
+            (0.36f, new Vector2[] { new Vector2(-0.24f, 0.15f), new Vector2(0.24f, 0.15f), new Vector2(0f, -0.3f) }),
+            (0.41f, new Vector2[] { new Vector2(-0.24f, -0.24f), new Vector2(0.24f, -0.24f),
                 new Vector2(-0.24f, 0.24f), new Vector2(0.24f, 0.24f) }),
-            (0.29f, new[] { new Vector2(-0.315f, -0.315f), new Vector2(0.315f, -0.315f), Vector2.zero,
+            (0.29f, new Vector2[] { new Vector2(-0.315f, -0.315f), new Vector2(0.315f, -0.315f), Vector2.zero,
                 new Vector2(-0.315f, 0.315f), new Vector2(0.315f, 0.315f) })
         };
 
         public void Render(GameManager view) {
-            var game = view.Game;
+            GameStateMachine game = view.Game;
             for (int id = 0; id < _players.Length; id++) {
-                var row = _players[id];
+                PlayerRow row = _players[id];
                 bool visible = id < game.PlayerColors.Count;
                 row.Root.SetActive(visible);
                 if (!visible) continue;
 
-                row.Name.color = !game.ResultsReady && id == game.CurrentPlayerId ? _gold : _cream;
+                if (!game.ResultsReady && id == game.CurrentPlayerId) row.Name.color = _gold;
+                else row.Name.color = _cream;
                 row.Total.color = row.Name.color;
                 row.Meeple.sprite = view.FigureSprite(game.PlayerColors[id]);
                 row.Name.text = PlayerName(id);
@@ -94,13 +95,13 @@ namespace Carcassonne {
 
         // Кожен стовпець містить очки за відповідний тип об’єктів за всю партію.
         public void RenderResults(GameManager view) {
-            var game = view.Game;
+            GameStateMachine game = view.Game;
             int highest = 0;
             for (int id = 0; id < game.PlayerColors.Count; id++) highest = Mathf.Max(highest, game.GetScore(id));
 
-            var winners = new List<string>();
+            List<string> winners = new List<string>();
             for (int id = 0; id < _results.Length; id++) {
-                var row = _results[id];
+                ResultRow row = _results[id];
                 bool visible = id < game.PlayerColors.Count;
                 row.Root.SetActive(visible);
                 if (!visible) continue;
@@ -119,14 +120,15 @@ namespace Carcassonne {
                 row.FinalScoring.text = (total - duringPlay).ToString();
                 row.Total.text = total.ToString();
             }
-            _winner.text = winners.Count == 1 ? $"Переможець  ·  {winners[0]}" : $"Спільна перемога  ·  {string.Join(", ", winners)}";
+            if (winners.Count == 1) _winner.text = $"Переможець  ·  {winners[0]}";
+            else _winner.text = $"Спільна перемога  ·  {string.Join(", ", winners)}";
         }
 
         // Ставимо фігурку на поділку; під планшетом показуємо лише імена.
         public void RenderTrack(GameManager view) {
-            var game = view.Game;
+            GameStateMachine game = view.Game;
             for (int id = 0; id < _trackRows.Length; id++) {
-                var row = _trackRows[id];
+                TrackRow row = _trackRows[id];
                 bool visible = id < game.PlayerColors.Count;
                 row.Root.SetActive(visible);
                 row.Token.gameObject.SetActive(visible);
@@ -144,11 +146,11 @@ namespace Carcassonne {
 
                 var (x, y, cellSize) = _scorePositions[slot];
                 var (tokenSize, offsets) = _tokenLayouts[tokenCount - 1];
-                var center = new Vector2(x, y) + offsets[tokenIndex] * cellSize;
-                var anchor = new Vector2(center.x / TrackWidth, 1f - center.y / TrackHeight);
+                Vector2 center = new Vector2(x, y) + offsets[tokenIndex] * cellSize;
+                Vector2 anchor = new Vector2(center.x / TrackWidth, 1f - center.y / TrackHeight);
                 // Пропорційні прив’язки масштабують фігурку разом із планшетом.
                 float radius = Mathf.Min(MaxTokenSize, tokenSize * cellSize) / 2f;
-                var halfSize = new Vector2(radius / TrackWidth, radius / TrackHeight);
+                Vector2 halfSize = new Vector2(radius / TrackWidth, radius / TrackHeight);
                 row.Token.rectTransform.anchorMin = anchor - halfSize;
                 row.Token.rectTransform.anchorMax = anchor + halfSize;
                 row.Token.rectTransform.offsetMin = Vector2.zero;
@@ -158,6 +160,9 @@ namespace Carcassonne {
             }
         }
 
-        public static string PlayerName(int id) => id == 0 ? "Ви" : $"Бот {id}";
+        public static string PlayerName(int id) {
+            if (id == 0) return "Ви";
+            return $"Бот {id}";
+        }
     }
 }

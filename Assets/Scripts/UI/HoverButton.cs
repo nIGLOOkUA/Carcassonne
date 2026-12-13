@@ -3,7 +3,7 @@ using UnityEngine.UI;
 
 namespace Carcassonne {
     // Показує наведення, навіть коли кнопка вже має фокус.
-    public sealed class HoverButton : Button {
+    public class HoverButton : Button {
         private bool _pointerOver;
 
         public override void OnPointerEnter(PointerEventData eventData) {

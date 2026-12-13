@@ -18,11 +18,13 @@ namespace Carcassonne.Editor {
             }
             if (!AssetDatabase.IsValidFolder("Assets/Resources")) AssetDatabase.CreateFolder("Assets", "Resources");
             if (!AssetDatabase.IsValidFolder(OutputFolder)) AssetDatabase.CreateFolder("Assets/Resources", "Meeples");
-            var guids = AssetDatabase.FindAssets(string.Empty, new[] { SourceFolder });
+            string[] guids = AssetDatabase.FindAssets(string.Empty, new string[] { SourceFolder });
             int imported = 0;
-            foreach (var guid in guids) {
+            foreach (string guid in guids) {
                 string sourcePath = AssetDatabase.GUIDToAssetPath(guid);
-                if (sourcePath.EndsWith(".png", StringComparison.OrdinalIgnoreCase) && ImportMeeple(sourcePath)) imported++;
+                if (!sourcePath.EndsWith(".png", StringComparison.OrdinalIgnoreCase)) continue;
+                bool success = ImportMeeple(sourcePath);
+                if (success) imported++;
             }
             AssetDatabase.SaveAssets();
             Debug.Log($"Імпортовано описів фігурок: {imported}.");
@@ -30,29 +32,32 @@ namespace Carcassonne.Editor {
 
         private static bool ImportMeeple(string sourcePath) {
             string name = Path.GetFileNameWithoutExtension(sourcePath);
-            if (!TryReadMeeple(name, out var type, out var color)) {
+            MeepleType type;
+            PlayerColor color;
+            if (!TryReadMeeple(name, out type, out color)) {
                 Debug.LogWarning($"Очікується назва meeple_<колір> або abbot_<колір>: {sourcePath}.");
                 return false;
             }
-            var sprites = AssetDatabase.LoadAllAssetsAtPath(sourcePath).OfType<Sprite>().ToArray();
+            Sprite[] sprites = AssetDatabase.LoadAllAssetsAtPath(sourcePath).OfType<Sprite>().ToArray();
             if (sprites.Length != 1) {
                 Debug.LogWarning($"Очікується один Sprite у файлі {sourcePath}.");
                 return false;
             }
             string assetPath = $"{OutputFolder}/{name}.asset";
-            var existing = AssetDatabase.LoadMainAssetAtPath(assetPath);
+            UnityEngine.Object existing = AssetDatabase.LoadMainAssetAtPath(assetPath);
             if (existing != null && !(existing is MeepleData)) {
                 Debug.LogWarning($"Шлях зайнятий іншим типом асета: {assetPath}.");
                 return false;
             }
-            var meeple = existing as MeepleData;
+            MeepleData meeple = existing as MeepleData;
             bool isNew = meeple == null;
             if (isNew) meeple = ScriptableObject.CreateInstance<MeepleData>();
-            using var serialized = new SerializedObject(meeple);
-            serialized.FindProperty("_sprite").objectReferenceValue = sprites[0];
-            serialized.FindProperty("_type").intValue = (int)type;
-            serialized.FindProperty("_color").intValue = (int)color;
-            serialized.ApplyModifiedPropertiesWithoutUndo();
+            using (SerializedObject serialized = new SerializedObject(meeple)) {
+                serialized.FindProperty("_sprite").objectReferenceValue = sprites[0];
+                serialized.FindProperty("_type").intValue = (int)type;
+                serialized.FindProperty("_color").intValue = (int)color;
+                serialized.ApplyModifiedPropertiesWithoutUndo();
+            }
             if (isNew) AssetDatabase.CreateAsset(meeple, assetPath);
             return true;
         }
@@ -60,7 +65,7 @@ namespace Carcassonne.Editor {
         // Із назви читаємо тип і колір фігурки
         private static bool TryReadMeeple(string name, out MeepleType type, out PlayerColor color) {
             type = MeepleType.Normal;
-            color = default;
+            color = PlayerColor.Black;
             string[] parts = name.Split('_');
             if (parts.Length != 2) return false;
             switch (parts[0]) {
@@ -68,8 +73,15 @@ namespace Carcassonne.Editor {
                 case "abbot": type = MeepleType.Abbot; break;
                 default: return false;
             }
-            return Enum.TryParse(parts[1], ignoreCase: true, out color) &&
-                string.Equals(Enum.GetName(typeof(PlayerColor), color), parts[1], StringComparison.OrdinalIgnoreCase);
+            switch (parts[1].ToLowerInvariant()) {
+                case "black": color = PlayerColor.Black; break;
+                case "red": color = PlayerColor.Red; break;
+                case "green": color = PlayerColor.Green; break;
+                case "blue": color = PlayerColor.Blue; break;
+                case "yellow": color = PlayerColor.Yellow; break;
+                default: return false;
+            }
+            return true;
         }
     }
 }

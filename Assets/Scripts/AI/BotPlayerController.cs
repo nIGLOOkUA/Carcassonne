@@ -4,8 +4,8 @@ using Random = System.Random;
 
 namespace Carcassonne {
     // Обирає позицію й поворот плитки та фігурку для поточного бота.
-    internal sealed class BotPlayerController {
-        private readonly Random _random;
+    public class BotPlayerController {
+        private Random _random;
 
         public BotPlayerController(Random random) {
             _random = random;
@@ -13,12 +13,12 @@ namespace Carcassonne {
 
         // Кожна допустима пара з найвищим пріоритетом має однаковий шанс.
         public (Vector2Int pos, int rotation) ChooseTile(int playerId, TileData tile,
-            IReadOnlyList<(Vector2Int pos, int rotation)> placements, ScoreEvaluator scoring) {
-            var bestPriority = ScoreEvaluator.PlacementPriority.Any;
+            List<(Vector2Int pos, int rotation)> placements, ScoreEvaluator scoring) {
+            ScoreEvaluator.PlacementPriority bestPriority = ScoreEvaluator.PlacementPriority.Any;
             var choices = new List<(Vector2Int pos, int rotation)>();
             foreach (var placement in placements) {
-                var preview = new PlacedTile(tile, placement.pos, placement.rotation);
-                var priority = scoring.GetPlacementPriority(playerId, preview);
+                PlacedTile preview = new PlacedTile(tile, placement.pos, placement.rotation);
+                ScoreEvaluator.PlacementPriority priority = scoring.GetPlacementPriority(playerId, preview);
                 if (priority > bestPriority) {
                     bestPriority = priority;
                     choices.Clear();
@@ -31,11 +31,15 @@ namespace Carcassonne {
         }
 
         // Усі варіанти перевірені машиною станів після викладання плитки.
-        public (int segmentIndex, MeepleType type)? ChooseMeeple(
-            IReadOnlyList<(int segmentIndex, MeepleType type)> options) {
-            if (options.Count == 0) return null;
+        public bool TryChooseMeeple(List<(int segmentIndex, MeepleType type)> options,
+            out (int segmentIndex, MeepleType type) selected) {
+            if (options.Count == 0) {
+                selected = (-1, MeepleType.Normal);
+                return false;
+            }
 
-            return options[_random.Next(options.Count)];
+            selected = options[_random.Next(options.Count)];
+            return true;
         }
     }
 }

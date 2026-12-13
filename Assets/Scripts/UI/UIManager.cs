@@ -1,4 +1,3 @@
-using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -6,7 +5,7 @@ using UnityEngine.UI;
 
 namespace Carcassonne {
     // Перемикає панелі Canvas і передає дії з кнопок до GameManager.
-    public sealed class UIManager : MonoBehaviour {
+    public class UIManager : MonoBehaviour {
         [SerializeField] private GameManager _gameManager;
         [SerializeField] private GameObject _menu;
         [SerializeField] private GameObject _hud;
@@ -47,9 +46,9 @@ namespace Carcassonne {
         [SerializeField] private Button _skipMeeple;
         [SerializeField] private Button _recallAbbot;
 
-        private static readonly Color _selected = new Color32(224, 161, 38, 255);
-        private static readonly Color _unselected = new Color32(179, 151, 117, 255);
-        private static readonly Color _choiceInk = new Color32(36, 22, 11, 255);
+        private static Color _selected = new Color32(224, 161, 38, 255);
+        private static Color _unselected = new Color32(179, 151, 117, 255);
+        private static Color _choiceInk = new Color32(36, 22, 11, 255);
         private int _botCount = 1;
         private int _rulesPageIndex;
         private PlayerColor _humanColor = PlayerColor.Black;
@@ -62,9 +61,18 @@ namespace Carcassonne {
             _menuGroup = GroupFor(_menu);
             _hudGroup = GroupFor(_hud);
             _resultsGroup = GroupFor(_results);
-            BindChoices(_modes, index => _expansions = index == 1);
-            BindChoices(_bots, index => _botCount = index + 1);
-            BindChoices(_colors, index => _humanColor = (PlayerColor)index);
+            // Порядок кнопок відповідає масивам у сцені.
+            _modes[0].onClick.AddListener(() => SelectMode(false));
+            _modes[1].onClick.AddListener(() => SelectMode(true));
+            _bots[0].onClick.AddListener(() => SelectBotCount(1));
+            _bots[1].onClick.AddListener(() => SelectBotCount(2));
+            _bots[2].onClick.AddListener(() => SelectBotCount(3));
+            _bots[3].onClick.AddListener(() => SelectBotCount(4));
+            _colors[0].onClick.AddListener(() => SelectColor(PlayerColor.Black));
+            _colors[1].onClick.AddListener(() => SelectColor(PlayerColor.Red));
+            _colors[2].onClick.AddListener(() => SelectColor(PlayerColor.Green));
+            _colors[3].onClick.AddListener(() => SelectColor(PlayerColor.Blue));
+            _colors[4].onClick.AddListener(() => SelectColor(PlayerColor.Yellow));
 
             _start.onClick.AddListener(StartGame);
             _backToMenu.onClick.AddListener(() => SetExitConfirmationVisible(true));
@@ -89,11 +97,11 @@ namespace Carcassonne {
         }
 
         private void OnEnable() {
-            _gameManager.Changed += Refresh;
+            _gameManager.SetUIManager(this);
         }
 
         private void OnDisable() {
-            _gameManager.Changed -= Refresh;
+            if (_gameManager != null) _gameManager.SetUIManager(null);
         }
 
         private void Start() {
@@ -103,14 +111,20 @@ namespace Carcassonne {
             Refresh();
         }
 
-        private void BindChoices(Button[] choices, Action<int> select) {
-            for (int index = 0; index < choices.Length; index++) {
-                int choice = index;
-                choices[choice].onClick.AddListener(() => {
-                    select(choice);
-                    RefreshMenu();
-                });
-            }
+        // Після зміни налаштування оновлюємо виділення кнопок.
+        private void SelectMode(bool expansions) {
+            _expansions = expansions;
+            RefreshMenu();
+        }
+
+        private void SelectBotCount(int count) {
+            _botCount = count;
+            RefreshMenu();
+        }
+
+        private void SelectColor(PlayerColor color) {
+            _humanColor = color;
+            RefreshMenu();
         }
 
         // Передає налаштування партії та закриває попередні діалоги.
@@ -136,20 +150,22 @@ namespace Carcassonne {
             _gameManager.SetInputBlocked(visible);
             RefreshInteractivity();
             if (visible) Focus(_cancelExit);
-            else Focus(_results.activeSelf ? _resultsMenu : _backToMenu);
+            else if (_results.activeSelf) Focus(_resultsMenu);
+            else Focus(_backToMenu);
         }
 
         private void SetRulesVisible(bool visible) {
             _rules.SetActive(visible);
             RefreshInteractivity();
             if (visible) ShowRulesPage(0);
-            Focus(visible ? _closeRules : _openRules);
+            if (visible) Focus(_closeRules);
+            else Focus(_openRules);
         }
 
         // Показує скан на ширину області перегляду та повертає прокрутку на початок сторінки.
         private void ShowRulesPage(int index) {
             _rulesPageIndex = Mathf.Clamp(index, 0, _rulesPages.Length - 1);
-            var page = _rulesPages[_rulesPageIndex];
+            Sprite page = _rulesPages[_rulesPageIndex];
             _rulesPage.sprite = page;
             _rulesPageNumber.text = $"{_rulesPageIndex + 1} / {_rulesPages.Length}";
             _previousRule.interactable = _rulesPageIndex > 0;
@@ -169,7 +185,8 @@ namespace Carcassonne {
             if (visible) _scoreboard.RenderTrack(_gameManager);
             RefreshInteractivity();
             if (visible) Focus(_closeTrack);
-            else Focus(_results.activeSelf ? _openResultsTrack : _openTrack);
+            else if (_results.activeSelf) Focus(_openResultsTrack);
+            else Focus(_openTrack);
         }
 
         // При відкритому діалозі клавіатура керує лише його кнопками.
@@ -180,15 +197,19 @@ namespace Carcassonne {
             _resultsGroup.interactable = !gameDialogOpen;
         }
 
-        private static CanvasGroup GroupFor(GameObject layer) =>
-            layer.TryGetComponent(out CanvasGroup group) ? group : layer.AddComponent<CanvasGroup>();
+        private static CanvasGroup GroupFor(GameObject layer) {
+            CanvasGroup group;
+            if (layer.TryGetComponent(out group)) return group;
+            return layer.AddComponent<CanvasGroup>();
+        }
 
         private static void Focus(Selectable control) {
             if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(control.gameObject);
         }
 
         private void RefreshMenu() {
-            MarkChoice(_modes, _expansions ? 1 : 0);
+            if (_expansions) MarkChoice(_modes, 1);
+            else MarkChoice(_modes, 0);
             MarkChoice(_bots, _botCount - 1);
             MarkChoice(_colors, (int)_humanColor);
         }
@@ -200,30 +221,40 @@ namespace Carcassonne {
 
         // Вибір у групі залишається помітним після переходу фокуса на іншу кнопку.
         private static void SetChoiceStyle(Button button, bool selected) {
-            button.image.color = selected ? _selected : _unselected;
-            button.transform.localScale = selected ? Vector3.one * 1.04f : Vector3.one;
-
-            var label = button.GetComponentInChildren<TMP_Text>(includeInactive: true);
+            TMP_Text label = button.GetComponentInChildren<TMP_Text>(includeInactive: true);
             label.color = _choiceInk;
-            button.GetComponent<Outline>().effectDistance = Vector2.one * (selected ? 3f : 1.5f);
+            Outline outline = button.GetComponent<Outline>();
+            if (selected) {
+                button.image.color = _selected;
+                button.transform.localScale = Vector3.one * 1.04f;
+                outline.effectDistance = Vector2.one * 3f;
+            }
+            else {
+                button.image.color = _unselected;
+                button.transform.localScale = Vector3.one;
+                outline.effectDistance = Vector2.one * 1.5f;
+            }
         }
 
         // Панелі оновлюються після зміни ходу, рахунку чи вибраної дії.
-        private void Refresh() {
-            var game = _gameManager.Game;
+        public void Refresh() {
+            GameStateMachine game = _gameManager.Game;
             bool resultsWereVisible = _results.activeSelf;
             _menu.SetActive(game == null);
             _hud.SetActive(game != null);
-            _results.SetActive(game?.ResultsReady == true);
+            _results.SetActive(game != null && game.ResultsReady);
             RefreshInteractivity();
             if (game == null) {
                 RefreshMenu();
                 return;
             }
 
-            _mode.text = game.ExpansionsEnabled ? "Гра з доповненнями" : "Базова гра";
-            _activePlayer.text = game.ResultsReady ? "Партію завершено" :
-                game.IsBotTurn ? $"Хід бота {game.CurrentPlayerId}" : "Ваш хід";
+            if (game.ExpansionsEnabled) _mode.text = "Гра з доповненнями";
+            else _mode.text = "Базова гра";
+
+            if (game.ResultsReady) _activePlayer.text = "Партію завершено";
+            else if (game.IsBotTurn) _activePlayer.text = $"Хід бота {game.CurrentPlayerId}";
+            else _activePlayer.text = "Ваш хід";
             _activeMeeple.sprite = _gameManager.FigureSprite(game.PlayerColors[game.CurrentPlayerId]);
             _activeMeeple.enabled = !game.ResultsReady;
             _legalMoves.SetIsOnWithoutNotify(_gameManager.ShowLegalMoves);

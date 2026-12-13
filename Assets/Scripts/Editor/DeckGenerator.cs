@@ -14,13 +14,13 @@ namespace Carcassonne.Editor {
         private const int RiverTileCount = 12;
 
         [Serializable]
-        private sealed class Catalog {
-            public TileEntry[] Tiles = Array.Empty<TileEntry>();
+        private class Catalog {
+            public TileEntry[] Tiles = new TileEntry[0];
         }
 
         // Назви полів збігаються з TileData, щоб JsonUtility читав ті самі описи.
         [Serializable]
-        private sealed class TileEntry {
+        private class TileEntry {
             public string Name = "";
             public string Guid = "";
             public TileSet _set;
@@ -29,43 +29,51 @@ namespace Carcassonne.Editor {
             public EdgeType _east;
             public EdgeType _south;
             public EdgeType _west;
-            public FeatureSegment[] _segments = Array.Empty<FeatureSegment>();
+            public FeatureSegment[] _segments = new FeatureSegment[0];
         }
 
         [MenuItem("Carcassonne/Згенерувати колоду")]
         public static void Generate() {
-            var source = AssetDatabase.LoadAssetAtPath<TextAsset>(CatalogPath);
+            TextAsset source = AssetDatabase.LoadAssetAtPath<TextAsset>(CatalogPath);
             if (source == null) throw new InvalidOperationException($"Каталог плиток відсутній: {CatalogPath}.");
-            var catalog = JsonUtility.FromJson<Catalog>(source.text);
+            Catalog catalog = JsonUtility.FromJson<Catalog>(source.text);
             var changes = new List<(string Path, string Guid, TileData Existing, TileData Data)>();
-            var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            var guids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            HashSet<string> names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            HashSet<string> guids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             try {
                 // Спочатку перевіряємо весь каталог, спрайти й шляхи майбутніх асетів
-                foreach (var entry in catalog.Tiles) {
-                    if (string.IsNullOrWhiteSpace(entry.Name) || !names.Add(entry.Name) || entry.Name.Any(ch => !char.IsLetterOrDigit(ch) && ch != '_' && ch != '-'))
+                foreach (TileEntry entry in catalog.Tiles) {
+                    if (string.IsNullOrWhiteSpace(entry.Name) || names.Contains(entry.Name) ||
+                        entry.Name.Any(ch => !char.IsLetterOrDigit(ch) && ch != '_' && ch != '-'))
                         throw new InvalidOperationException($"Некоректне або повторене ім’я плитки: {entry.Name}.");
-                    if (entry._count < 1 || entry._segments.Length == 0 || (entry._set != TileSet.Base && entry._set != TileSet.River)) 
+                    names.Add(entry.Name);
+
+                    if (entry._count < 1 || entry._segments.Length == 0 || (entry._set != TileSet.Base && entry._set != TileSet.River))
                         throw new InvalidOperationException($"Неповний опис плитки {entry.Name}.");
-                    if (!Guid.TryParseExact(entry.Guid, "N", out _) || !guids.Add(entry.Guid)) 
+                    Guid parsedGuid;
+                    if (!Guid.TryParseExact(entry.Guid, "N", out parsedGuid) || guids.Contains(entry.Guid))
                         throw new InvalidOperationException($"Некоректний або повторений GUID плитки {entry.Name}.");
-                    string folder = entry._set == TileSet.River || entry.Name.StartsWith("starting_", StringComparison.Ordinal) ? "Starting" : "Playing";
+                    guids.Add(entry.Guid);
+
+                    string folder = "Playing";
+                    if (entry._set == TileSet.River || entry.Name.StartsWith("starting_", StringComparison.Ordinal)) folder = "Starting";
                     string spritePath = $"Assets/Sprites/Tiles/{folder}/{entry.Name}.png";
-                    var sprites = AssetDatabase.LoadAllAssetsAtPath(spritePath).OfType<Sprite>().ToArray();
+                    Sprite[] sprites = AssetDatabase.LoadAllAssetsAtPath(spritePath).OfType<Sprite>().ToArray();
                     if (sprites.Length != 1) throw new InvalidOperationException($"Очікується один Sprite у файлі {spritePath}.");
                     string path = $"{OutputFolder}/{entry.Name}.asset";
-                    var existing = AssetDatabase.LoadMainAssetAtPath(path);
-                    if (existing != null && existing is not TileData) throw new InvalidOperationException($"Шлях зайнятий іншим типом асета: {path}.");
+                    UnityEngine.Object existing = AssetDatabase.LoadMainAssetAtPath(path);
+                    if (existing != null && !(existing is TileData)) throw new InvalidOperationException($"Шлях зайнятий іншим типом асета: {path}.");
                     string guidOwner = AssetDatabase.GUIDToAssetPath(entry.Guid);
-                    if (existing == null && !string.IsNullOrEmpty(guidOwner) && guidOwner != path) 
+                    if (existing == null && !string.IsNullOrEmpty(guidOwner) && guidOwner != path)
                         throw new InvalidOperationException($"GUID плитки {entry.Name} використовується в {guidOwner}.");
-                    var data = ScriptableObject.CreateInstance<TileData>();
+                    TileData data = ScriptableObject.CreateInstance<TileData>();
                     changes.Add((path, entry.Guid, existing as TileData, data));
                     JsonUtility.FromJsonOverwrite(JsonUtility.ToJson(entry), data);
                     data.name = entry.Name;
-                    using var serialized = new SerializedObject(data);
-                    serialized.FindProperty("_sprite").objectReferenceValue = sprites[0];
-                    serialized.ApplyModifiedPropertiesWithoutUndo();
+                    using (SerializedObject serialized = new SerializedObject(data)) {
+                        serialized.FindProperty("_sprite").objectReferenceValue = sprites[0];
+                        serialized.ApplyModifiedPropertiesWithoutUndo();
+                    }
                 }
                 int baseCount = changes.Where(change => change.Data.Set == TileSet.Base).Sum(change => change.Data.Count);
                 int riverCount = changes.Where(change => change.Data.Set == TileSet.River).Sum(change => change.Data.Count);
