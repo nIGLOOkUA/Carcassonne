@@ -74,7 +74,8 @@ namespace Carcassonne {
 
             // Сусідня плитка наближає до завершення власний монастир або сад.
             foreach (var entry in _meeples) {
-                if (entry.Value.PlayerId != playerId || _scored.Contains(entry.Key)) continue;
+                if (entry.Value.PlayerId != playerId || entry.Value.Type == MeepleType.Abbot ||
+                    _scored.Contains(entry.Key)) continue;
 
                 var (tile, index) = entry.Key;
                 var type = tile.Data.Segments[index].Type;
@@ -128,7 +129,6 @@ namespace Carcassonne {
                 player.Abbots--;
                 // Абат приносить очки за оточення на момент розміщення.
                 AddPoints(player, featureType, _graph.CountTilesAround(_turnTile));
-                _scored.Add(node);
             } else {
                 player.NormalMeeples--;
                 if (IsConnectedFeature(featureType)) _owners.Add(node, new List<int> { _activePlayerId });
@@ -153,23 +153,32 @@ namespace Carcassonne {
             if (_turnTile == null) return;
 
             ScoreConnectedFeaturesOnTurn();
-
-            // Завершений монастир або сад може стояти на сусідній плитці.
-            var occupied = new List<(PlacedTile Tile, int SegmentIndex)>(_meeples.Keys);
-            foreach (var node in occupied) {
-                if (_scored.Contains(node)) continue;
-                var type = node.Tile.Data.Segments[node.SegmentIndex].Type;
-                if (type != FeatureType.Cloister && type != FeatureType.Garden) continue;
-
-                int points = GetSurroundedFeaturePoints(node.Tile, finalScoring: false);
-                if (points < 0) continue;
-
-                var meeple = _meeples[node];
-                AddPoints(_players[meeple.PlayerId], type, points);
-                _scored.Add(node);
-            }
+            ScoreSurroundedFeaturesOnTurn();
 
             _turnTile = null;
+        }
+
+        // Нова плитка може завершити монастир або сад на собі чи в одній із восьми сусідніх клітинок.
+        private void ScoreSurroundedFeaturesOnTurn() {
+            for (int y = -1; y <= 1; y++) {
+                for (int x = -1; x <= 1; x++) {
+                    var position = _turnTile.Position + new Vector2Int(x, y);
+                    if (!_board.TryGetTile(position, out var tile)) continue;
+
+                    for (int index = 0; index < tile.Data.Segments.Count; index++) {
+                        var type = tile.Data.Segments[index].Type;
+                        var node = (tile, index);
+                        if ((type != FeatureType.Cloister && type != FeatureType.Garden) || _scored.Contains(node)) continue;
+
+                        int points = GetSurroundedFeaturePoints(tile, finalScoring: false);
+                        if (points < 0) continue;
+
+                        int playerId = _meeples.TryGetValue(node, out var meeple) ? meeple.PlayerId : _activePlayerId;
+                        AddPoints(_players[playerId], type, points);
+                        _scored.Add(node);
+                    }
+                }
+            }
         }
 
         // Спочатку закриває останній хід, потім оцінює решту об’єктів і ферми.
@@ -179,7 +188,8 @@ namespace Carcassonne {
             ScoreCompleted();
             foreach (var entry in _meeples) {
                 var node = entry.Key;
-                if (_scored.Contains(node)) continue;
+                // Абат уже приніс очки за своє розміщення.
+                if (entry.Value.Type == MeepleType.Abbot || _scored.Contains(node)) continue;
 
                 var type = node.Tile.Data.Segments[node.SegmentIndex].Type;
                 var connected = _graph.CollectConnectedSegments(node.Tile, node.SegmentIndex, out bool hasOpenConnection);

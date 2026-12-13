@@ -13,6 +13,7 @@ namespace Carcassonne {
         [SerializeField] private GameObject _rules;
         [SerializeField] private GameObject _track;
         [SerializeField] private GameObject _results;
+        [SerializeField] private GameObject _exitConfirmation;
         [SerializeField] private TilePreviewUI _tilePreview;
         [SerializeField] private ScoreboardUI _scoreboard;
         [SerializeField] private Button[] _modes;
@@ -33,6 +34,8 @@ namespace Carcassonne {
         [SerializeField] private Button _closeTrack;
         [SerializeField] private Button _backToMenu;
         [SerializeField] private Button _resultsMenu;
+        [SerializeField] private Button _confirmExit;
+        [SerializeField] private Button _cancelExit;
         [SerializeField] private TMP_Text _mode;
         [SerializeField] private TMP_Text _activePlayer;
         [SerializeField] private Image _activeMeeple;
@@ -64,8 +67,10 @@ namespace Carcassonne {
             BindChoices(_colors, index => _humanColor = (PlayerColor)index);
 
             _start.onClick.AddListener(StartGame);
-            _backToMenu.onClick.AddListener(OpenMenu);
-            _resultsMenu.onClick.AddListener(OpenMenu);
+            _backToMenu.onClick.AddListener(() => SetExitConfirmationVisible(true));
+            _resultsMenu.onClick.AddListener(() => SetExitConfirmationVisible(true));
+            _confirmExit.onClick.AddListener(OpenMenu);
+            _cancelExit.onClick.AddListener(() => SetExitConfirmationVisible(false));
             _fitBoard.onClick.AddListener(_gameManager.FrameBoard);
             _confirmTile.onClick.AddListener(_gameManager.ConfirmTile);
             _openRules.onClick.AddListener(() => SetRulesVisible(true));
@@ -119,8 +124,19 @@ namespace Carcassonne {
         private void OpenMenu() {
             _track.SetActive(false);
             _rules.SetActive(false);
+            _exitConfirmation.SetActive(false);
+            _gameManager.SetInputBlocked(false);
             _gameManager.OpenSetup();
             Focus(_start);
+        }
+
+        // Поки гравець вирішує, зупиняємо керування полем і просування ходу.
+        private void SetExitConfirmationVisible(bool visible) {
+            _exitConfirmation.SetActive(visible);
+            _gameManager.SetInputBlocked(visible);
+            RefreshInteractivity();
+            if (visible) Focus(_cancelExit);
+            else Focus(_results.activeSelf ? _resultsMenu : _backToMenu);
         }
 
         private void SetRulesVisible(bool visible) {
@@ -158,9 +174,10 @@ namespace Carcassonne {
 
         // При відкритому діалозі клавіатура керує лише його кнопками.
         private void RefreshInteractivity() {
+            bool gameDialogOpen = _track.activeSelf || _exitConfirmation.activeSelf;
             _menuGroup.interactable = !_rules.activeSelf;
-            _hudGroup.interactable = !_track.activeSelf && !_results.activeSelf;
-            _resultsGroup.interactable = !_track.activeSelf;
+            _hudGroup.interactable = !gameDialogOpen && !_results.activeSelf;
+            _resultsGroup.interactable = !gameDialogOpen;
         }
 
         private static CanvasGroup GroupFor(GameObject layer) =>

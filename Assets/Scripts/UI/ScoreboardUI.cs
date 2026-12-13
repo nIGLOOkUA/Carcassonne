@@ -46,20 +46,32 @@ namespace Carcassonne {
         private static readonly Color _cream = new Color32(245, 239, 230, 255);
         private const float TrackWidth = 650f;
         private const float TrackHeight = 449f;
-        private const float TrackCellWidth = 58f;
+        private const float MaxTokenSize = 26f;
 
-        // Центри клітинок на наявному зображенні планшета, 650 × 449.
-        private static readonly Vector2Int[] _scorePositions = {
-            new(580, 389), new(482, 386), new(420, 382), new(354, 383), new(298, 385),
-            new(239, 390), new(181, 391), new(115, 395), new(65, 374), new(37, 324),
-            new(35, 246), new(29, 183), new(31, 132), new(38, 96), new(77, 61),
-            new(139, 40), new(193, 32), new(235, 35), new(296, 34), new(345, 37),
-            new(403, 31), new(449, 29), new(498, 28), new(541, 27), new(585, 30),
-            new(619, 76), new(609, 116), new(590, 147), new(530, 134), new(470, 136),
-            new(424, 137), new(367, 134), new(317, 137), new(269, 137), new(229, 139),
-            new(194, 136), new(147, 169), new(125, 201), new(130, 247), new(179, 241),
-            new(239, 249), new(282, 243), new(333, 233), new(378, 234), new(426, 236),
-            new(474, 229), new(519, 230), new(560, 227), new(612, 244), new(607, 283)
+        // Центр і сторона квадрата для фішок на кожній поділці зображення 650 × 449.
+        // Координати відлічуються від лівого верхнього кута зображення.
+        private static readonly (int X, int Y, int Size)[] _scorePositions = {
+            (580, 387, 62), (483, 385, 48), (423, 383, 52), (362, 384, 52), (300, 383, 48),
+            (243, 385, 48), (181, 390, 48), (112, 398, 44), (52, 366, 42), (35, 302, 40),
+            (41, 248, 42), (35, 188, 42), (41, 138, 40), (50, 92, 29), (85, 61, 32),
+            (144, 46, 42), (189, 41, 38), (244, 47, 46), (298, 42, 39), (346, 45, 38),
+            (395, 45, 40), (446, 42, 38), (495, 40, 38), (541, 37, 36), (591, 37, 38),
+            (625, 84, 32), (616, 128, 25), (583, 151, 26), (511, 133, 39), (464, 142, 38),
+            (413, 147, 40), (369, 145, 38), (317, 150, 36), (274, 149, 34), (232, 145, 28),
+            (198, 153, 35), (149, 167, 26), (143, 205, 31), (136, 251, 31), (181, 259, 39),
+            (238, 263, 41), (285, 253, 36), (332, 248, 40), (382, 246, 35), (425, 246, 36),
+            (474, 244, 42), (520, 239, 37), (565, 231, 34), (613, 249, 33), (610, 293, 34)
+        };
+
+        // Схеми для 1–5 фішок. Розмір і зміщення задані в частках сторони квадрата.
+        private static readonly (float TokenSize, Vector2[] Offsets)[] _tokenLayouts = {
+            (0.8f, new[] { Vector2.zero }),
+            (0.41f, new[] { new Vector2(-0.24f, 0f), new Vector2(0.24f, 0f) }),
+            (0.36f, new[] { new Vector2(-0.24f, 0.15f), new Vector2(0.24f, 0.15f), new Vector2(0f, -0.3f) }),
+            (0.41f, new[] { new Vector2(-0.24f, -0.24f), new Vector2(0.24f, -0.24f),
+                new Vector2(-0.24f, 0.24f), new Vector2(0.24f, 0.24f) }),
+            (0.29f, new[] { new Vector2(-0.315f, -0.315f), new Vector2(0.315f, -0.315f), Vector2.zero,
+                new Vector2(-0.315f, 0.315f), new Vector2(0.315f, 0.315f) })
         };
 
         public void Render(GameManager view) {
@@ -71,6 +83,7 @@ namespace Carcassonne {
                 if (!visible) continue;
 
                 row.Name.color = !game.ResultsReady && id == game.CurrentPlayerId ? _gold : _cream;
+                row.Total.color = row.Name.color;
                 row.Meeple.sprite = view.FigureSprite(game.PlayerColors[id]);
                 row.Name.text = PlayerName(id);
                 row.Reserve.text = $"Підданці: {game.GetAvailableMeeples(id, MeepleType.Normal)}";
@@ -119,17 +132,22 @@ namespace Carcassonne {
                 row.Token.gameObject.SetActive(visible);
                 if (!visible) continue;
 
-                int score = game.GetScore(id);
-                int slot = score % _scorePositions.Length;
-                int overlap = 0;
-                for (int other = 0; other < id; other++) {
-                    if (game.GetScore(other) % _scorePositions.Length == slot) overlap++;
+                int slot = game.GetScore(id) % _scorePositions.Length;
+                int tokenCount = 0;
+                int tokenIndex = 0;
+                for (int other = 0; other < game.PlayerColors.Count; other++) {
+                    if (game.GetScore(other) % _scorePositions.Length != slot) continue;
+
+                    tokenCount++;
+                    if (other < id) tokenIndex++;
                 }
 
-                var center = _scorePositions[slot];
-                var anchor = new Vector2((center.x - 5 + overlap * 8) / TrackWidth, 1f - center.y / TrackHeight);
+                var (x, y, cellSize) = _scorePositions[slot];
+                var (tokenSize, offsets) = _tokenLayouts[tokenCount - 1];
+                var center = new Vector2(x, y) + offsets[tokenIndex] * cellSize;
+                var anchor = new Vector2(center.x / TrackWidth, 1f - center.y / TrackHeight);
                 // Пропорційні прив’язки масштабують фігурку разом із планшетом.
-                float radius = TrackCellWidth * GameManager.MeepleSizeInTiles / 2f;
+                float radius = Mathf.Min(MaxTokenSize, tokenSize * cellSize) / 2f;
                 var halfSize = new Vector2(radius / TrackWidth, radius / TrackHeight);
                 row.Token.rectTransform.anchorMin = anchor - halfSize;
                 row.Token.rectTransform.anchorMax = anchor + halfSize;
