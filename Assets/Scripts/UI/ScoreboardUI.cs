@@ -87,7 +87,7 @@ namespace Carcassonne {
                 row.Meeple.sprite = view.FigureSprite(game.PlayerColors[id]);
                 row.Name.text = PlayerName(id);
                 row.Reserve.text = $"Підданці: {game.GetAvailableMeeples(id, MeepleType.Normal)}";
-                if (game.ExpansionsEnabled) row.Reserve.text += $"  ·  Абат {game.GetAvailableMeeples(id, MeepleType.Abbot)}";
+                if (game.ExpansionsEnabled) row.Reserve.text += $"  ·  Абати: {game.GetAvailableMeeples(id, MeepleType.Abbot)}";
                 row.Total.text = game.GetScore(id).ToString();
             }
         }
