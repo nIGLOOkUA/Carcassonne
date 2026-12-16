@@ -3,16 +3,16 @@ using System.Collections.Generic;
 using UnityEngine;
 
 namespace Carcassonne {
-    // Веде рахунок, запаси фігурок і дію гравця після викладання плитки.
+    // Веде рахунок, запаси фігурок і дію гравця після викладання плитки
     public class ScoreEvaluator {
-        // Порядок пріоритетів для вибору позиції й повороту плитки.
+        // Порядок пріоритетів для вибору позиції й повороту плитки
         public enum PlacementPriority {
             Any,
             Extend,
             Complete
         }
 
-        // Рахунок і запас фігурок одного гравця на початку партії.
+        // Рахунок і запас фігурок одного гравця на початку партії
         private class PlayerState {
             public int Score;
             public int NormalMeeples;
@@ -59,7 +59,7 @@ namespace Carcassonne {
             return _players[playerId].Score;
         }
 
-        // Повертає суму очок за цей тип об’єкта за всю партію.
+        // Повертає суму очок за цей тип об’єкта за всю партію
         public int GetFeatureScore(int playerId, FeatureType type) {
             PlayerState player = _players[playerId];
             if (player.FeatureScores.ContainsKey(type)) return player.FeatureScores[type];
@@ -84,7 +84,7 @@ namespace Carcassonne {
             return _meeples.TryGetValue((tile, segmentIndex), out meeple);
         }
 
-        // Перевіряє, чи хід завершить або продовжить свій об’єкт, без зміни поля.
+        // Перевіряє, чи хід завершить або продовжить свій об’єкт, без зміни поля
         public PlacementPriority GetPlacementPriority(int playerId, PlacedTile preview) {
             PlacementPriority priority = PlacementPriority.Any;
             var checkedSegments = new HashSet<(PlacedTile Tile, int SegmentIndex)>();
@@ -104,7 +104,7 @@ namespace Carcassonne {
                 priority = PlacementPriority.Extend;
             }
 
-            // Сусідня плитка наближає до завершення власний монастир або сад.
+            // Сусідня плитка наближає до завершення власний монастир або сад
             foreach (var entry in _meeples) {
                 if (entry.Value.PlayerId != playerId) continue;
                 if (entry.Value.Type == MeepleType.Abbot) continue;
@@ -124,7 +124,7 @@ namespace Carcassonne {
             return priority;
         }
 
-        // Після стартової плитки викладаємо плитки через цей метод, щоб прив’язати фігурку до поточного ходу.
+        // Після стартової плитки викладаємо плитки через цей метод, щоб прив’язати фігурку до поточного ходу
         public bool TryPlaceTile(int playerId, TileData tile, Vector2Int position, int rotation) {
             if (_finalScoringDone || _turnTile != null) return false;
             if (!_players.ContainsKey(playerId)) return false;
@@ -136,7 +136,7 @@ namespace Carcassonne {
             return true;
         }
 
-        // Перевіряє запас, допустиму роль і зайнятість обраного сегмента.
+        // Перевіряє запас, допустиму роль і зайнятість обраного сегмента
         public bool CanPlaceMeeple(int segmentIndex, MeepleType type) {
             if (_turnTile == null || _figureActionTaken) return false;
             if (segmentIndex < 0 || segmentIndex >= _turnTile.Data.Segments.Length) return false;
@@ -144,7 +144,7 @@ namespace Carcassonne {
             FeatureSegment segment = _turnTile.Data.Segments[segmentIndex];
             if (!CanOccupy(segment, type) || GetAvailableMeeples(_activePlayerId, type) == 0) return false;
 
-            // Обхід у ширину перевіряє фігурки на всіх зв’язаних плитках.
+            // Обхід у ширину перевіряє фігурки на всіх зв’язаних плитках
             bool hasOpenConnection;
             var connected = _graph.CollectConnectedSegments(_turnTile, segmentIndex, out hasOpenConnection);
             foreach (var node in connected) {
@@ -163,7 +163,7 @@ namespace Carcassonne {
             FeatureType featureType = _turnTile.Data.Segments[segmentIndex].Type;
             if (type == MeepleType.Abbot) {
                 player.Abbots--;
-                // Абат приносить очки за оточення на момент розміщення.
+                // Абат приносить очки за оточення на момент розміщення
                 AddPoints(player, featureType, _graph.CountTilesAround(_turnTile));
             } else {
                 player.NormalMeeples--;
@@ -177,7 +177,7 @@ namespace Carcassonne {
             return true;
         }
 
-        // На початку наступного ходу власника абат повертається з поля в запас.
+        // На початку наступного ходу власника абат повертається з поля в запас
         public void ReturnAbbot(int playerId) {
             PlacedTile abbotTile = null;
             int abbotSegment = -1;
@@ -190,13 +190,13 @@ namespace Carcassonne {
                 break;
             }
 
-            // Змінюємо словник лише після завершення перебору.
+            // Змінюємо словник лише після завершення перебору
             if (abbotTile == null) return;
             _meeples.Remove((abbotTile, abbotSegment));
             _players[playerId].Abbots++;
         }
 
-        // Завершує хід після розміщення фігурки або пропуску цієї дії.
+        // Завершує хід після розміщення фігурки або пропуску цієї дії
         public void ScoreCompleted() {
             if (_turnTile == null) return;
 
@@ -206,7 +206,7 @@ namespace Carcassonne {
             _turnTile = null;
         }
 
-        // Нова плитка може завершити монастир або сад на собі чи в одній із восьми сусідніх клітинок.
+        // Нова плитка може завершити монастир або сад на собі чи в одній із восьми сусідніх клітинок
         private void ScoreSurroundedFeaturesOnTurn() {
             for (int y = -1; y <= 1; y++) {
                 for (int x = -1; x <= 1; x++) {
@@ -233,14 +233,14 @@ namespace Carcassonne {
             }
         }
 
-        // Спочатку закриває останній хід, потім оцінює решту об’єктів і ферми.
+        // Спочатку закриває останній хід, потім оцінює решту об’єктів і ферми
         public void ScoreFinal() {
             if (_finalScoringDone) return;
 
             ScoreCompleted();
             foreach (var entry in _meeples) {
                 var node = entry.Key;
-                // Абат уже приніс очки за своє розміщення.
+                // Абат уже приніс очки за своє розміщення
                 if (entry.Value.Type == MeepleType.Abbot || _scored.Contains(node)) continue;
 
                 FeatureType type = node.Tile.Data.Segments[node.SegmentIndex].Type;
@@ -278,7 +278,7 @@ namespace Carcassonne {
             return type == FeatureType.Path || type == FeatureType.City || type == FeatureType.Field;
         }
 
-        // Нові з’єднання та завершення доріг і міст проходять через плитку поточного ходу.
+        // Нові з’єднання та завершення доріг і міст проходять через плитку поточного ходу
         private void ScoreConnectedFeaturesOnTurn() {
             HashSet<int> checkedIndexes = new HashSet<int>();
             for (int index = 0; index < _turnTile.Data.Segments.Length; index++) {
@@ -306,7 +306,7 @@ namespace Carcassonne {
             }
         }
 
-        // Від’ємне значення означає, що об’єкт слід залишити до наступного ходу.
+        // Від’ємне значення означає, що об’єкт слід залишити до наступного ходу
         private int GetFeaturePoints(PlacedTile tile, FeatureType type,
             HashSet<(PlacedTile Tile, int SegmentIndex)> connected, bool hasOpenConnection, bool finalScoring) {
             if (type == FeatureType.Cloister || type == FeatureType.Garden) {
@@ -333,14 +333,14 @@ namespace Carcassonne {
             return tiles.Count;
         }
 
-        // Монастир або сад приносить очки після заповнення всіх восьми сусідніх клітинок.
+        // Монастир або сад приносить очки після заповнення всіх восьми сусідніх клітинок
         private int GetSurroundedFeaturePoints(PlacedTile tile, bool finalScoring, PlacedTile preview = null) {
             int tilesAround = _graph.CountTilesAround(tile, preview);
             if (finalScoring || tilesAround == 9) return tilesAround;
             return -1;
         }
 
-        // Усі сегменти вже перевіреного міста позначаються разом, навіть якщо місто відкрите.
+        // Усі сегменти вже перевіреного міста позначаються разом, навіть якщо місто відкрите
         private int CountCompletedCities(HashSet<(PlacedTile Tile, int SegmentIndex)> field) {
             int completedCities = 0;
             var checkedCities = new HashSet<(PlacedTile Tile, int SegmentIndex)>();
@@ -362,9 +362,9 @@ namespace Carcassonne {
             return completedCities;
         }
 
-        // Після злиття об’єкта визначаємо всіх гравців із найбільшою кількістю плиток.
+        // Після злиття об’єкта визначаємо всіх гравців із найбільшою кількістю плиток
         private List<int> GetConnectedOwners(HashSet<(PlacedTile Tile, int SegmentIndex)> connected) {
-            // Множина для кожного гравця не дає порахувати ту саму плитку двічі.
+            // Множина для кожного гравця не дає порахувати ту саму плитку двічі
             Dictionary<int, HashSet<PlacedTile>> tilesByPlayer =
                 new Dictionary<int, HashSet<PlacedTile>>();
             foreach (var node in connected) {
@@ -393,12 +393,12 @@ namespace Carcassonne {
             return leaders;
         }
 
-        // Кожен співвласник отримує повну суму очок за об’єкт.
+        // Кожен співвласник отримує повну суму очок за об’єкт
         private void AwardPoints(List<int> owners, FeatureType type, int points) {
             foreach (int owner in owners) AddPoints(_players[owner], type, points);
         }
 
-        // Загальний рахунок і розбивку оновлюємо разом у місці нарахування.
+        // Загальний рахунок і розбивку оновлюємо разом у місці нарахування
         private static void AddPoints(PlayerState player, FeatureType type, int points) {
             player.Score += points;
             if (player.FeatureScores.ContainsKey(type)) {

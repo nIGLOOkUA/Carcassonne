@@ -48,7 +48,7 @@ namespace Carcassonne.Editor {
             TileData tile = existing as TileData;
             bool isNew = tile == null;
             if (isNew) tile = ScriptableObject.CreateInstance<TileData>();
-            // Під час повторного імпорту зберігаємо кількість, набір та внутрішні сегменти.
+            // Під час повторного імпорту зберігаємо кількість, набір та внутрішні сегменти
             using (SerializedObject serialized = new SerializedObject(tile)) {
                 serialized.FindProperty("_sprite").objectReferenceValue = sprites[0];
                 serialized.FindProperty("_north").intValue = (int)edges[(int)TileSide.North];

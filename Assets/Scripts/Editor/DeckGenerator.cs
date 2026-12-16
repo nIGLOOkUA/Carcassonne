@@ -6,7 +6,7 @@ using UnityEditor;
 using UnityEngine;
 
 namespace Carcassonne.Editor {
-    // Відтворює асети з каталогу проєкту й під'єднує їх до наявних спрайтів.
+    // Відтворює асети з каталогу проєкту й під'єднує їх до наявних спрайтів
     public static class CarcassonneDeckGenerator {
         private const string CatalogPath = "Assets/Scripts/Editor/DeckCatalog.json";
         private const string OutputFolder = "Assets/Resources/Tiles";
@@ -18,7 +18,7 @@ namespace Carcassonne.Editor {
             public TileEntry[] Tiles = new TileEntry[0];
         }
 
-        // Назви полів збігаються з TileData, щоб JsonUtility читав ті самі описи.
+        // Назви полів збігаються з TileData, щоб JsonUtility читав ті самі описи
         [Serializable]
         private class TileEntry {
             public string Name = "";
@@ -90,7 +90,7 @@ namespace Carcassonne.Editor {
                         recreated.Add((path, guid));
                     }
                     else if (EditorJsonUtility.ToJson(existing) != EditorJsonUtility.ToJson(data)) {
-                        // Оновлення на місці зберігає GUID і посилання в сцені.
+                        // Оновлення на місці зберігає GUID і посилання в сцені
                         EditorUtility.CopySerialized(data, existing);
                         EditorUtility.SetDirty(existing);
                     }
@@ -105,7 +105,7 @@ namespace Carcassonne.Editor {
             }
         }
 
-        // Після видалення асета разом із .meta повертаємо GUID, на який посилаються сцени.
+        // Після видалення асета разом із .meta повертаємо GUID, на який посилаються сцени
         private static void RestoreGuids(List<(string Path, string Guid)> recreated) {
             if (recreated.Count == 0) return;
             foreach (var (path, guid) in recreated) {

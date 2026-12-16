@@ -1,7 +1,7 @@
 using UnityEngine;
 
 namespace Carcassonne {
-    // Кольори фігурок, доступні гравцям.
+    // Кольори фігурок, доступні гравцям
     public enum PlayerColor {
         Black,
         Red,
@@ -10,7 +10,7 @@ namespace Carcassonne {
         Yellow
     }
 
-    // Спільний опис спрайта фігурок одного типу й кольору.
+    // Спільний опис спрайта фігурок одного типу й кольору
     [CreateAssetMenu(fileName = "MeepleData", menuName = "Carcassonne/Фігурка")]
     public class MeepleData : ScriptableObject {
         [SerializeField] private Sprite _sprite = null;

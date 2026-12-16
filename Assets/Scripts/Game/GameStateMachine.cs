@@ -14,7 +14,7 @@ namespace Carcassonne {
         FinalScoring
     }
 
-    // Керує перебігом партії. Сцена лише показує стан та передає дії гравця.
+    // Керує перебігом партії. Сцена лише показує стан та передає дії гравця
     public class GameStateMachine {
         private BoardGrid _board = new BoardGrid();
         private Queue<TileData> _deck = new Queue<TileData>();
@@ -74,7 +74,7 @@ namespace Carcassonne {
             }
             if (baseStarter == null) throw new ArgumentNullException(nameof(baseStarter));
 
-            CurrentPlayerId = 0; // Людина завжди починає партію.
+            CurrentPlayerId = 0; // Людина завжди починає партію
             ExpansionsEnabled = expansionsEnabled;
             if (random == null) random = new Random();
             _random = random;
@@ -82,12 +82,12 @@ namespace Carcassonne {
             _state = new SetupState(tiles, baseStarter, riverSource, riverLake, botCount, humanColor);
         }
 
-        // Виконує один автоматичний стан, щоб сцена могла показати кожну дію бота.
+        // Виконує один автоматичний стан, щоб сцена могла показати кожну дію бота
         public void Advance() {
             _state.Advance(this);
         }
 
-        // Поворот зберігається в чвертях кола за годинниковою стрілкою.
+        // Поворот зберігається в чвертях кола за годинниковою стрілкою
         public void Rotate(int steps) {
             if (State == TurnState.PlaceTile && !IsBotTurn) Rotation = (Rotation + steps % 4 + 4) % 4;
         }
@@ -137,7 +137,7 @@ namespace Carcassonne {
             _state = state;
         }
 
-        // Готує початкове поле та колоду до першого ходу.
+        // Готує початкове поле та колоду до першого ходу
         public void StartGame(TileData baseStarter, TileData riverSource, List<TileData> river, TileData lake,
             List<TileData> terrain, PlayerColor humanColor, int botCount) {
             _playerColors.Add(humanColor);
@@ -167,7 +167,7 @@ namespace Carcassonne {
                 river.Add(lake);
                 _placedTiles.AddRange(_board.PlaceRiver(river, _random));
 
-                // Після озера обираємо випадкову допустиму позицію й поворот стартової плитки.
+                // Після озера обираємо випадкову допустиму позицію й поворот стартової плитки
                 var placements = _board.GetValidPlacements(baseStarter);
                 if (placements.Count == 0)
                     throw new InvalidOperationException("Не вдалося розмістити стартову плитку біля річки.");
@@ -179,12 +179,12 @@ namespace Carcassonne {
                 _placedTiles.Add(placedStarter);
             }
 
-            // Усі гравці починають ходити зі звичайної колоди.
+            // Усі гравці починають ходити зі звичайної колоди
             Shuffle(terrain);
             foreach (TileData tile in terrain) _deck.Enqueue(tile);
         }
 
-        // Фішер—Єйтс перемішує копії плиток усередині кожного набору.
+        // Фішер—Єйтс перемішує копії плиток усередині кожного набору
         private void Shuffle(List<TileData> tiles) {
             for (int index = tiles.Count - 1; index > 0; index--) {
                 int other = _random.Next(index + 1);
@@ -194,7 +194,7 @@ namespace Carcassonne {
             }
         }
 
-        // Недопустима плитка вилучається з колоди в межах того самого ходу.
+        // Недопустима плитка вилучається з колоди в межах того самого ходу
         public bool DrawPlayableTile() {
             while (_deck.Count > 0) {
                 TileData tile = _deck.Dequeue();
@@ -237,13 +237,13 @@ namespace Carcassonne {
             return true;
         }
 
-        // Викладає обрану ботом плитку через звичайні правила ходу.
+        // Викладає обрану ботом плитку через звичайні правила ходу
         public void PlaceBotTile() {
             var selected = _bot.ChooseTile(CurrentPlayerId, DrawnTile, _validPlacements, _scoring);
             PlaceTile(selected.pos, selected.rotation);
         }
 
-        // Без доступного розміщення бот пропускає дію з фігуркою.
+        // Без доступного розміщення бот пропускає дію з фігуркою
         public void PlayBotMeeple() {
             (int segmentIndex, MeepleType type) selected;
             if (_bot.TryChooseMeeple(_meepleOptions, out selected)) {
@@ -265,7 +265,7 @@ namespace Carcassonne {
             _meepleOptions.Clear();
         }
 
-        // Зберігаємо рахунок до фіналу, щоб показати додаткові очки в підсумку.
+        // Зберігаємо рахунок до фіналу, щоб показати додаткові очки в підсумку
         public void ScoreFinal() {
             if (ResultsReady) return;
 

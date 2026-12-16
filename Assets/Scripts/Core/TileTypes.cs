@@ -1,5 +1,5 @@
 namespace Carcassonne {
-    // Тип місцевості по центру грані плитки.
+    // Тип місцевості по центру грані плитки
     public enum EdgeType {
         Field,
         Path,
@@ -7,7 +7,7 @@ namespace Carcassonne {
         River
     }
 
-    // Порядок граней за годинниковою стрілкою від верхньої.
+    // Порядок граней за годинниковою стрілкою від верхньої
     public enum TileSide {
         North,
         East,
@@ -30,8 +30,8 @@ namespace Carcassonne {
         Abbot
     }
 
-    // Підзони йдуть уздовж краю плитки за годинниковою стрілкою.
-    // Наприклад, на північній грані CounterClockwise ліворуч, а Clockwise праворуч.
+    // Підзони йдуть уздовж краю плитки за годинниковою стрілкою
+    // Наприклад, на північній грані CounterClockwise ліворуч, а Clockwise праворуч
     public enum EdgeZone {
         Center,
         CounterClockwise,

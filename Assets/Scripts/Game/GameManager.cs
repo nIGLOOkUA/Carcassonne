@@ -4,7 +4,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace Carcassonne {
-    // Показує поле та передає ігрові дії до машини станів.
+    // Показує поле та передає ігрові дії до машини станів
     public class GameManager : MonoBehaviour {
         public const float MeepleSizeInTiles = 0.5f;
 
@@ -59,7 +59,7 @@ namespace Carcassonne {
             _figureMarker = CreateMarkerSprite(circle: true);
         }
 
-        // Панель передає посилання на себе, поки вона активна.
+        // Панель передає посилання на себе, поки вона активна
         public void SetUIManager(UIManager uiManager) {
             _uiManager = uiManager;
         }
@@ -89,7 +89,7 @@ namespace Carcassonne {
             RefreshMarkers();
         }
 
-        // Камера малює плитки поверх спільного дерев’яного тла через прозору текстуру.
+        // Камера малює плитки поверх спільного дерев’яного тла через прозору текстуру
         private void UpdateViewport() {
             _boardImage.rectTransform.GetWorldCorners(_boardCorners);
             Vector2 min = RectTransformUtility.WorldToScreenPoint(null, _boardCorners[0]);
@@ -121,12 +121,12 @@ namespace Carcassonne {
             _boardTexture = null;
         }
 
-        // Пікселі текстури поля відлічуються від нижнього лівого кута області Canvas.
+        // Пікселі текстури поля відлічуються від нижнього лівого кута області Canvas
         private Vector3 BoardWorldPoint(Vector2 pointer) {
             return _camera.ScreenToWorldPoint(pointer - _boardViewport.position);
         }
 
-        // Починає партію з параметрами, вибраними в головному меню.
+        // Починає партію з параметрами, вибраними в головному меню
         public void StartGame(bool expansions, int botCount, PlayerColor humanColor) {
 #if UNITY_EDITOR
             RestoreMissingTileReferences();
@@ -141,7 +141,7 @@ namespace Carcassonne {
         }
 
 #if UNITY_EDITOR
-        // Відкрита сцена може втратити посилання, якщо колоду видалили й згенерували знову.
+        // Відкрита сцена може втратити посилання, якщо колоду видалили й згенерували знову
         private void RestoreMissingTileReferences() {
             const string folder = "Assets/Resources/Tiles";
             if (_baseStarter == null) _baseStarter = UnityEditor.AssetDatabase.LoadAssetAtPath<TileData>($"{folder}/starting_path_c-p-f-p.asset");
@@ -196,7 +196,7 @@ namespace Carcassonne {
             if (_uiManager != null) _uiManager.Refresh();
         }
 
-        // Лише підтвердження додає плитку на поле й відкриває дію з підданцем.
+        // Лише підтвердження додає плитку на поле й відкриває дію з підданцем
         public void ConfirmTile() {
             if (!CanConfirmTile) return;
             if (!Game.TryPlaceTile(_selectedTilePosition)) return;
@@ -236,7 +236,7 @@ namespace Carcassonne {
             FitBoard();
         }
 
-        // Автоматичні стани змінюються щокадру, а видимі дії бота мають паузу.
+        // Автоматичні стани змінюються щокадру, а видимі дії бота мають паузу
         private void AdvanceGame() {
             if (Time.unscaledTime < _advanceAt || HumanPlacingTile || HumanPlacingFigure) return;
             Game.Advance();
@@ -286,7 +286,7 @@ namespace Carcassonne {
             return null;
         }
 
-        // Синхронізує плитки й фігурки з поточним станом поля.
+        // Синхронізує плитки й фігурки з поточним станом поля
         private void RefreshBoard() {
             int tileCount = Game.PlacedTiles.Count;
             int figureCount = 0;
@@ -316,7 +316,7 @@ namespace Carcassonne {
             for (int i = start; i < renderers.Count; i++) renderers[i].enabled = false;
         }
 
-        // Обрамляє всі плитки та залишає місце для наступних ходів.
+        // Обрамляє всі плитки та залишає місце для наступних ходів
         private void FitBoard() {
             if (Game == null || Game.PlacedTiles.Count == 0) return;
             Vector2 min = Game.PlacedTiles[0].Position;
@@ -361,7 +361,7 @@ namespace Carcassonne {
             _camera.transform.position += before - BoardWorldPoint(mouse.position.ReadValue());
         }
 
-        // Підсвічування є підказкою. Допустимість кліку завжди перевіряє гра.
+        // Підсвічування є підказкою. Допустимість кліку завжди перевіряє гра
         private void HandleBoardInput() {
             Mouse mouse = Mouse.current;
             if (HumanPlacingTile) {
@@ -379,7 +379,7 @@ namespace Carcassonne {
             }
         }
 
-        // Обрана клітинка зберігається, навіть коли курсор переходить до кнопки.
+        // Обрана клітинка зберігається, навіть коли курсор переходить до кнопки
         private void PreviewTilePlacement(Mouse mouse) {
             if (mouse != null && mouse.leftButton.wasPressedThisFrame) {
                 Vector2 pointer = mouse.position.ReadValue();
@@ -425,7 +425,7 @@ namespace Carcassonne {
             return candidate;
         }
 
-        // Повторно використовує позначки, доки гравець обирає клітинку або сегмент.
+        // Повторно використовує позначки, доки гравець обирає клітинку або сегмент
         private void RefreshMarkers() {
             int used = 0;
             if (Game.TurnTile != null) {
@@ -465,7 +465,7 @@ namespace Carcassonne {
             SetSprite(renderer, sprite, position, 0, size);
         }
 
-        // Малює контур клітинки або точку для фігурки на маленькій текстурі.
+        // Малює контур клітинки або точку для фігурки на маленькій текстурі
         private static Sprite CreateMarkerSprite(bool circle) {
             const int size = 32;
             Color32[] pixels = new Color32[size * size];

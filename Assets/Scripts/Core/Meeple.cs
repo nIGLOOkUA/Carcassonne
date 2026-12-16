@@ -4,7 +4,7 @@ namespace Carcassonne {
         Abbot
     }
 
-    // Фігурка на полі зберігає тип і власника.
+    // Фігурка на полі зберігає тип і власника
     public class Meeple {
         public int PlayerId { get; }
         public MeepleType Type { get; }

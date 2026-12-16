@@ -5,7 +5,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 namespace Carcassonne {
-    // Показує запаси, очки за категоріями та фігурки на доріжці 0–49.
+    // Показує запаси, очки за категоріями та фігурки на доріжці 0–49
     public class ScoreboardUI : MonoBehaviour {
         [Serializable]
         private class PlayerRow {
@@ -48,8 +48,8 @@ namespace Carcassonne {
         private const float TrackHeight = 449f;
         private const float MaxTokenSize = 26f;
 
-        // Центр і сторона квадрата для фішок на кожній поділці зображення 650 × 449.
-        // Координати відлічуються від лівого верхнього кута зображення.
+        // Центр і сторона квадрата для фішок на кожній поділці зображення 650 × 449
+        // Координати відлічуються від лівого верхнього кута зображення
         private static (int X, int Y, int Size)[] _scorePositions = {
             (580, 387, 62), (483, 385, 48), (423, 383, 52), (362, 384, 52), (300, 383, 48),
             (243, 385, 48), (181, 390, 48), (112, 398, 44), (52, 366, 42), (35, 302, 40),
@@ -63,7 +63,7 @@ namespace Carcassonne {
             (474, 244, 42), (520, 239, 37), (565, 231, 34), (613, 249, 33), (610, 293, 34)
         };
 
-        // Схеми для 1–5 фішок. Розмір і зміщення задані в частках сторони квадрата.
+        // Схеми для 1–5 фішок. Розмір і зміщення задані в частках сторони квадрата
         private static (float TokenSize, Vector2[] Offsets)[] _tokenLayouts = {
             (0.8f, new Vector2[] { Vector2.zero }),
             (0.41f, new Vector2[] { new Vector2(-0.24f, 0f), new Vector2(0.24f, 0f) }),
@@ -93,7 +93,7 @@ namespace Carcassonne {
             }
         }
 
-        // Кожен стовпець містить очки за відповідний тип об’єктів за всю партію.
+        // Кожен стовпець містить очки за відповідний тип об’єктів за всю партію
         public void RenderResults(GameManager view) {
             GameStateMachine game = view.Game;
             int highest = 0;
@@ -124,7 +124,7 @@ namespace Carcassonne {
             else _winner.text = $"Спільна перемога  ·  {string.Join(", ", winners)}";
         }
 
-        // Ставимо фігурку на поділку; під планшетом показуємо лише імена.
+        // Ставимо фігурку на поділку; під планшетом показуємо лише імена
         public void RenderTrack(GameManager view) {
             GameStateMachine game = view.Game;
             for (int id = 0; id < _trackRows.Length; id++) {
@@ -148,7 +148,7 @@ namespace Carcassonne {
                 var (tokenSize, offsets) = _tokenLayouts[tokenCount - 1];
                 Vector2 center = new Vector2(x, y) + offsets[tokenIndex] * cellSize;
                 Vector2 anchor = new Vector2(center.x / TrackWidth, 1f - center.y / TrackHeight);
-                // Пропорційні прив’язки масштабують фігурку разом із планшетом.
+                // Пропорційні прив’язки масштабують фігурку разом із планшетом
                 float radius = Mathf.Min(MaxTokenSize, tokenSize * cellSize) / 2f;
                 Vector2 halfSize = new Vector2(radius / TrackWidth, radius / TrackHeight);
                 row.Token.rectTransform.anchorMin = anchor - halfSize;

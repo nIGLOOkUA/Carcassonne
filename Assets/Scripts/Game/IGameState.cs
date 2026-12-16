@@ -1,13 +1,13 @@
 using System.Collections.Generic;
 
 namespace Carcassonne {
-    // Автомат просуває поточний стан на один крок.
+    // Автомат просуває поточний стан на один крок
     public interface IGameState {
         TurnState Phase { get; }
         void Advance(GameStateMachine game);
     }
 
-    // Розділяє звичайні плитки, проміжні плитки річки та стартові плитки.
+    // Розділяє звичайні плитки, проміжні плитки річки та стартові плитки
     public class SetupState : IGameState {
         private List<TileData> _tiles;
         private TileData _baseStarter;
@@ -49,7 +49,7 @@ namespace Carcassonne {
         }
     }
 
-    // Бере наступну плитку або запускає фінальний підрахунок після вичерпання колоди.
+    // Бере наступну плитку або запускає фінальний підрахунок після вичерпання колоди
     public class DrawTileState : IGameState {
         public TurnState Phase {
             get { return TurnState.DrawTile; }
@@ -61,7 +61,7 @@ namespace Carcassonne {
         }
     }
 
-    // Чекає на клік гравця або викладає плитку бота.
+    // Чекає на клік гравця або викладає плитку бота
     public class PlaceTileState : IGameState {
         public TurnState Phase {
             get { return TurnState.PlaceTile; }
@@ -72,7 +72,7 @@ namespace Carcassonne {
         }
     }
 
-    // Чекає на фігурку або пропуск, а за бота обирає автоматично.
+    // Чекає на фігурку або пропуск, а за бота обирає автоматично
     public class PlaceMeepleState : IGameState {
         public TurnState Phase {
             get { return TurnState.PlaceMeeple; }
@@ -83,7 +83,7 @@ namespace Carcassonne {
         }
     }
 
-    // Нараховує очки за завершені об’єкти перед зміною гравця.
+    // Нараховує очки за завершені об’єкти перед зміною гравця
     public class EvaluateTurnState : IGameState {
         public TurnState Phase {
             get { return TurnState.ScoreCompleted; }
@@ -95,7 +95,7 @@ namespace Carcassonne {
         }
     }
 
-    // Передає хід по колу, після чого новий гравець пробує витягнути плитку.
+    // Передає хід по колу, після чого новий гравець пробує витягнути плитку
     public class NextTurnState : IGameState {
         public TurnState Phase {
             get { return TurnState.NextTurn; }
@@ -107,7 +107,7 @@ namespace Carcassonne {
         }
     }
 
-    // Рахує решту об’єктів і ферми та відкриває підсумковий рахунок.
+    // Рахує решту об’єктів і ферми та відкриває підсумковий рахунок
     public class GameOverState : IGameState {
         public TurnState Phase {
             get { return TurnState.FinalScoring; }

@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 
 namespace Carcassonne {
-    // Місце, де сегмент доходить до грані або її підзони.
+    // Місце, де сегмент доходить до грані або її підзони
     [Serializable]
     public class SegmentConnection {
         [SerializeField] private TileSide _side;
@@ -21,7 +21,7 @@ namespace Carcassonne {
         }
     }
 
-    // Один зв'язаний об'єкт на плитці. Його виходи на грані належать одній групі.
+    // Один зв'язаний об'єкт на плитці. Його виходи на грані належать одній групі
     [Serializable]
     public class FeatureSegment {
         [SerializeField] private FeatureType _type = FeatureType.Path;
@@ -30,7 +30,7 @@ namespace Carcassonne {
         [SerializeField] private SegmentConnection[] _connections =
             new SegmentConnection[0];
         [SerializeField] private bool _hasFarm;
-        // Індекси міських сегментів цієї плитки, чиї мури межують із полем.
+        // Індекси міських сегментів цієї плитки, чиї мури межують із полем
         [SerializeField] private int[] _adjacentCitySegments = new int[0];
 
         public FeatureType Type {
@@ -39,7 +39,7 @@ namespace Carcassonne {
         public int Shields {
             get { return _shields; }
         }
-        // Координати відносно центра плитки, вісь Y спрямована вгору.
+        // Координати відносно центра плитки, вісь Y спрямована вгору
         public Vector2 MeeplePosition {
             get { return _meeplePosition; }
         }

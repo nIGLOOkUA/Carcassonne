@@ -4,7 +4,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace Carcassonne {
-    // Перемикає панелі Canvas і передає дії з кнопок до GameManager.
+    // Перемикає панелі Canvas і передає дії з кнопок до GameManager
     public class UIManager : MonoBehaviour {
         [SerializeField] private GameManager _gameManager;
         [SerializeField] private GameObject _menu;
@@ -61,7 +61,7 @@ namespace Carcassonne {
             _menuGroup = GroupFor(_menu);
             _hudGroup = GroupFor(_hud);
             _resultsGroup = GroupFor(_results);
-            // Порядок кнопок відповідає масивам у сцені.
+            // Порядок кнопок відповідає масивам у сцені
             _modes[0].onClick.AddListener(() => SelectMode(false));
             _modes[1].onClick.AddListener(() => SelectMode(true));
             _bots[0].onClick.AddListener(() => SelectBotCount(1));
@@ -111,7 +111,7 @@ namespace Carcassonne {
             Refresh();
         }
 
-        // Після зміни налаштування оновлюємо виділення кнопок.
+        // Після зміни налаштування оновлюємо виділення кнопок
         private void SelectMode(bool expansions) {
             _expansions = expansions;
             RefreshMenu();
@@ -127,7 +127,7 @@ namespace Carcassonne {
             RefreshMenu();
         }
 
-        // Передає налаштування партії та закриває попередні діалоги.
+        // Передає налаштування партії та закриває попередні діалоги
         private void StartGame() {
             _track.SetActive(false);
             _rules.SetActive(false);
@@ -144,7 +144,7 @@ namespace Carcassonne {
             Focus(_start);
         }
 
-        // Поки гравець вирішує, зупиняємо керування полем і просування ходу.
+        // Поки гравець вирішує, зупиняємо керування полем і просування ходу
         private void SetExitConfirmationVisible(bool visible) {
             _exitConfirmation.SetActive(visible);
             _gameManager.SetInputBlocked(visible);
@@ -162,7 +162,7 @@ namespace Carcassonne {
             else Focus(_openRules);
         }
 
-        // Показує скан на ширину області перегляду та повертає прокрутку на початок сторінки.
+        // Показує скан на ширину області перегляду та повертає прокрутку на початок сторінки
         private void ShowRulesPage(int index) {
             _rulesPageIndex = Mathf.Clamp(index, 0, _rulesPages.Length - 1);
             Sprite page = _rulesPages[_rulesPageIndex];
@@ -189,7 +189,7 @@ namespace Carcassonne {
             else Focus(_openTrack);
         }
 
-        // При відкритому діалозі клавіатура керує лише його кнопками.
+        // При відкритому діалозі клавіатура керує лише його кнопками
         private void RefreshInteractivity() {
             bool gameDialogOpen = _track.activeSelf || _exitConfirmation.activeSelf;
             _menuGroup.interactable = !_rules.activeSelf;
@@ -219,7 +219,7 @@ namespace Carcassonne {
                 SetChoiceStyle(choices[i], i == selected);
         }
 
-        // Вибір у групі залишається помітним після переходу фокуса на іншу кнопку.
+        // Вибір у групі залишається помітним після переходу фокуса на іншу кнопку
         private static void SetChoiceStyle(Button button, bool selected) {
             TMP_Text label = button.GetComponentInChildren<TMP_Text>(includeInactive: true);
             label.color = _choiceInk;
@@ -236,7 +236,7 @@ namespace Carcassonne {
             }
         }
 
-        // Панелі оновлюються після зміни ходу, рахунку чи вибраної дії.
+        // Панелі оновлюються після зміни ходу, рахунку чи вибраної дії
         public void Refresh() {
             GameStateMachine game = _gameManager.Game;
             bool resultsWereVisible = _results.activeSelf;

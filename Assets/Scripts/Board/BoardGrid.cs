@@ -15,7 +15,7 @@ namespace Carcassonne {
             return _tiles.TryGetValue(pos, out tile);
         }
 
-        // Повертає сусіда з боку грані у світовій орієнтації плитки.
+        // Повертає сусіда з боку грані у світовій орієнтації плитки
         public bool TryGetNeighbor(Vector2Int pos, TileSide side, out PlacedTile tile, PlacedTile preview = null) {
             Vector2Int neighborPosition = pos + _neighborOffsets[(int)side];
             if (preview != null && preview.Position == neighborPosition) {
@@ -26,7 +26,7 @@ namespace Carcassonne {
             return TryGetTile(neighborPosition, out tile);
         }
 
-        // Початкова плитка або витік завжди займає клітинку (0, 0).
+        // Початкова плитка або витік завжди займає клітинку (0, 0)
         public bool TryPlaceStartingTile(TileData tile, int rotation = 0) {
             if (_tiles.Count != 0 || tile == null) return false;
             if (rotation < 0 || rotation > 3) return false;
@@ -36,7 +36,7 @@ namespace Carcassonne {
             return true;
         }
 
-        // Додає плитку лише після перевірки всіх правил викладання.
+        // Додає плитку лише після перевірки всіх правил викладання
         public bool TryPlaceTile(TileData tile, Vector2Int pos, int rotation) {
             if (!CanPlaceTile(tile, pos, rotation)) return false;
 
@@ -44,7 +44,7 @@ namespace Carcassonne {
             return true;
         }
 
-        // Порожня клітинка має хоча б одного сусіда зі спільною гранню.
+        // Порожня клітинка має хоча б одного сусіда зі спільною гранню
         public bool CanPlaceTile(TileData tile, Vector2Int pos, int rotation) {
             if (tile == null) return false;
             if (rotation < 0 || rotation > 3) return false;
@@ -71,13 +71,13 @@ namespace Carcassonne {
                 }
             }
 
-            // Річка приєднується до одного відкритого кінця, інакше утвориться розрив або петля.
+            // Річка приєднується до одного відкритого кінця, інакше утвориться розрив або петля
             if (!hasNeighbor) return false;
             if (tile.Set == TileSet.River) return riverConnections == 1;
             return true;
         }
 
-        // Кожну вільну клітинку поруч із полем перевіряємо один раз у всіх орієнтаціях.
+        // Кожну вільну клітинку поруч із полем перевіряємо один раз у всіх орієнтаціях
         public List<(Vector2Int pos, int rotation)> GetValidPlacements(TileData tile) {
             var placements = new List<(Vector2Int pos, int rotation)>();
             HashSet<Vector2Int> checkedPositions = new HashSet<Vector2Int>();
@@ -98,7 +98,7 @@ namespace Carcassonne {
             return placements;
         }
 
-        // Добудовує річку до озера під час підготовки партії.
+        // Добудовує річку до озера під час підготовки партії
         public List<PlacedTile> PlaceRiver(List<TileData> river, System.Random random) {
             List<PlacedTile> placed = new List<PlacedTile>(river.Count);
             if (!TryCompleteRiver(river, placed, random))
@@ -107,7 +107,7 @@ namespace Carcassonne {
             return placed;
         }
 
-        // Пробує допустимі ходи у випадковому порядку й відступає з глухого кута.
+        // Пробує допустимі ходи у випадковому порядку й відступає з глухого кута
         private bool TryCompleteRiver(List<TileData> river, List<PlacedTile> placed, System.Random random) {
             if (placed.Count == river.Count) return true;
 
@@ -121,10 +121,10 @@ namespace Carcassonne {
                 PlacedTile riverTile = new PlacedTile(tile, position, rotation);
                 _tiles.Add(position, riverTile);
                 placed.Add(riverTile);
-                // Пробуємо продовжити річку від щойно викладеної плитки.
+                // Пробуємо продовжити річку від щойно викладеної плитки
                 if (TryCompleteRiver(river, placed, random)) return true;
 
-                // У глухому куті скасовуємо хід і пробуємо інший варіант.
+                // У глухому куті скасовуємо хід і пробуємо інший варіант
                 placed.RemoveAt(placed.Count - 1);
                 _tiles.Remove(position);
             }
@@ -132,7 +132,7 @@ namespace Carcassonne {
             return false;
         }
 
-        // Порівнює два суміжні вигини в напрямку потоку від старої плитки до нової.
+        // Порівнює два суміжні вигини в напрямку потоку від старої плитки до нової
         private static bool MakesRiverUTurn(PlacedTile tile, TileSide entry, PlacedTile previous, TileSide previousExit) {
             TileSide previousEntry;
             TileSide exit;
@@ -144,7 +144,7 @@ namespace Carcassonne {
             return turn != 0 && turn == previousTurn;
         }
 
-        // Витік та озеро мають лише одну річкову грань.
+        // Витік та озеро мають лише одну річкову грань
         private static bool TryFindOtherRiverSide(PlacedTile tile, TileSide connectedSide, out TileSide otherSide) {
             for (int i = 0; i < _neighborOffsets.Length; i++) {
                 TileSide side = (TileSide)i;
@@ -159,7 +159,7 @@ namespace Carcassonne {
             return false;
         }
 
-        // Напрямок входу в плитку протилежний грані, з якої приходить вода.
+        // Напрямок входу в плитку протилежний грані, з якої приходить вода
         private static int GetRiverTurn(TileSide entry, TileSide exit) {
             return ((int)exit - (int)Opposite(entry) + 4) % 4;
         }

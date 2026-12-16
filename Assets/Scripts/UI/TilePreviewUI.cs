@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 namespace Carcassonne {
-    // Показує витягнуту плитку в тій самій орієнтації, що й на полі.
+    // Показує витягнуту плитку в тій самій орієнтації, що й на полі
     public class TilePreviewUI : MonoBehaviour {
         [SerializeField] private Image _art;
         [SerializeField] private Button _rotateCounterclockwise;

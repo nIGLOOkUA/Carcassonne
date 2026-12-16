@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 namespace Carcassonne {
-    // Збирає зв’язані сегменти одного типу на полі.
+    // Збирає зв’язані сегменти одного типу на полі
     public class FeatureGraphManager {
         private BoardGrid _board;
 
@@ -10,7 +10,7 @@ namespace Carcassonne {
             _board = board;
         }
 
-        // Для дороги або міста hasOpenConnection показує, чи лишився нез’єднаний вихід.
+        // Для дороги або міста hasOpenConnection показує, чи лишився нез’єднаний вихід
         public HashSet<(PlacedTile Tile, int SegmentIndex)> CollectConnectedSegments(
             PlacedTile startTile, int startIndex, out bool hasOpenConnection, PlacedTile preview = null) {
             var start = (startTile, startIndex);
@@ -34,7 +34,7 @@ namespace Carcassonne {
                         continue;
                     }
 
-                    // Кожен сегмент додаємо до черги лише один раз.
+                    // Кожен сегмент додаємо до черги лише один раз
                     if (visited.Contains(next)) continue;
                     visited.Add(next);
                     queue.Enqueue(next);
@@ -44,7 +44,7 @@ namespace Carcassonne {
             return visited;
         }
 
-        // Рахує плитку об’єкта та всіх зайнятих сусідів, включно з діагональними.
+        // Рахує плитку об’єкта та всіх зайнятих сусідів, включно з діагональними
         public int CountTilesAround(PlacedTile tile, PlacedTile preview = null) {
             int count = 0;
             for (int y = -1; y <= 1; y++) {
@@ -63,7 +63,7 @@ namespace Carcassonne {
             return count;
         }
 
-        // Підзони на протилежних гранях віддзеркалюються, бо відлік іде за годинниковою стрілкою.
+        // Підзони на протилежних гранях віддзеркалюються, бо відлік іде за годинниковою стрілкою
         private bool TryGetConnectedSegment(PlacedTile tile, FeatureType type, SegmentConnection connection,
             PlacedTile preview, out (PlacedTile Tile, int SegmentIndex) next) {
             next = (null, 0);

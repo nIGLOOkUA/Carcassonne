@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 
 namespace Carcassonne {
-    // Спільний опис усіх копій плитки в початковій орієнтації.
+    // Спільний опис усіх копій плитки в початковій орієнтації
     [CreateAssetMenu(fileName = "TileData", menuName = "Carcassonne/Плитка")]
     public class TileData : ScriptableObject {
         [SerializeField] private Sprite _sprite = null;
@@ -29,7 +29,7 @@ namespace Carcassonne {
             get { return _segments; }
         }
 
-        // Повертає грань із початкового опису плитки.
+        // Повертає грань із початкового опису плитки
         public EdgeType GetEdge(TileSide side) {
             switch (side) {
                 case TileSide.North:
